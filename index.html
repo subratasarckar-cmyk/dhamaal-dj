@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhamaal DJ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* One visual world by choice: a house party at night under a marigold toran.
+     Layout: fixed header with garland, scrolling work area, bottom tab bar. */
+  color-scheme: dark;
+  --bg:#170b1c;
+  --surface:#24122a;
+  --surface-2:#33193b;
+  --line:#51305c;
+  --ink:#fbeedd;
+  --muted:#c3a8c8;
+  --marigold:#ffb21a;
+  --rani:#ff3d8b;
+  --ok:#2fd3c0;
+  --display:'Rozha One', 'Times New Roman', serif;
+  --body:'Hind', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --beat:.5s;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+
+header{flex:none;padding:10px 16px 0;background:var(--surface)}
+.top{display:flex;align-items:baseline;gap:10px}
+.brand{font-family:var(--display);font-size:26px;line-height:1;color:var(--marigold);letter-spacing:.5px}
+.pill{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.live{background:var(--rani);border-color:var(--rani);color:#fff}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);text-align:right}
+.clock b{color:var(--ink)}
+.garland{height:20px;margin:6px -16px 0;background:
+  radial-gradient(circle at 50% 55%, var(--marigold) 0 6px, transparent 7px) 0 2px/22px 18px repeat-x,
+  radial-gradient(circle at 50% 55%, var(--rani) 0 4px, transparent 5px) 11px 0/22px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 1px no-repeat;
+  transform-origin:top}
+body.playing .garland{animation:sway var(--beat) ease-in-out infinite alternate}
+@keyframes sway{from{transform:scaleY(1)}to{transform:scaleY(1.35)}}
+
+main{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 24px;-webkit-overflow-scrolling:touch}
+section[hidden]{display:none}
+section{display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.title{font-family:var(--display);font-size:28px;line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
+.sub{font-size:14px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--surface-2);color:var(--marigold);white-space:nowrap}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rani),var(--marigold))}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.btn{min-height:46px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-weight:600}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--marigold);border-color:var(--marigold);color:#2a1300;font-weight:700}
+.btn.hot{background:var(--rani);border-color:var(--rani);color:#fff;font-weight:700}
+.btn.small{min-height:36px;padding:4px 10px;font-size:14px;border-radius:9px}
+.btn.on{border-color:var(--ok);color:var(--ok)}
+.btn[disabled]{opacity:.45}
+.transport{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
+.transport .btn{min-height:62px;font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px}
+.chip.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.pads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad{min-height:74px;border-radius:14px;border:0;font-weight:700;font-size:15px;line-height:1.15;padding:6px;background:var(--marigold);color:#2a1300;box-shadow:0 4px 0 #a86b00}
+.pad:active{transform:translateY(3px);box-shadow:0 1px 0 #a86b00}
+.pad.v2{background:var(--rani);color:#fff;box-shadow:0 4px 0 #9c1450}
+.pad.v2:active{box-shadow:0 1px 0 #9c1450}
+.pad.v3{background:var(--surface-2);color:var(--ink);box-shadow:0 4px 0 #1c0d21;border:1px solid var(--line)}
+.lines{display:flex;flex-direction:column;gap:6px}
+.line{text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-weight:500}
+.line b{color:var(--marigold);font-weight:700}
+
+.field{display:flex;flex-direction:column;gap:4px}
+.field label, label.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+input[type=text],input[type=search],input[type=datetime-local],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--marigold)}
+.inline{display:flex;gap:8px;align-items:center}
+.inline>*{flex:1;min-width:0}
+.inline>.fit{flex:none}
+
+.songs{display:flex;flex-direction:column;gap:6px}
+.song{display:grid;grid-template-columns:1fr auto;gap:6px 8px;padding:10px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.song.gone{opacity:.5}
+.song .nm{font-weight:600;overflow-wrap:anywhere}
+.song .ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.song select{width:auto;min-height:36px;padding:4px 6px;font-size:14px}
+.song .st{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big-name{font-family:var(--display);font-size:44px;line-height:1.05;color:var(--marigold);text-align:center;overflow-wrap:anywhere;min-height:48px}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score .n{font-family:var(--display);font-size:44px;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+ul.tips{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+
+nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line)}
+nav button{background:none;border:0;padding:12px 2px 14px;font-weight:700;font-size:14px;color:var(--muted);border-top:3px solid transparent}
+nav button.sel{color:var(--marigold);border-top-color:var(--marigold)}
+
+#caption{position:fixed;left:12px;right:12px;bottom:66px;z-index:20;background:var(--rani);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;font-size:20px;line-height:1.2;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5);display:none}
+#caption.show{display:block}
+#toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600;max-width:88%;display:none;text-align:center}
+#toast.show{display:block}
+#count{position:fixed;inset:0;z-index:40;background:rgba(23,11,28,.93);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px}
+#count.show{display:flex}
+#count .num{font-family:var(--display);font-size:min(46vw,280px);line-height:.9;color:var(--marigold)}
+#count .num.hny{font-size:min(15vw,96px);line-height:1.05;color:var(--ink)}
+#count .hint{color:var(--muted);font-size:14px}
+#confetti{position:fixed;inset:0;z-index:41;pointer-events:none;width:100%;height:100%}
+@media (prefers-reduced-motion: reduce){body.playing .garland{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <span class="brand">Dhamaal DJ</span>
+    <span class="pill" id="status">Ready</span>
+    <span class="clock" id="clock"></span>
+  </div>
+  <div class="garland" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+<!-- MIX -->
+<section id="tab-mix">
+  <div class="card">
+    <div class="inline"><button class="btn fit" id="btn-auto">Autopilot: off</button><span class="sub" id="ap-status"></span></div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Now playing</p>
+    <h1 class="title" id="np-title">Press Play to start the party</h1>
+    <div class="row"><span class="tag" id="np-lang" hidden></span><span class="sub" id="np-bpm"></span></div>
+    <div class="bar"><i id="np-prog"></i></div>
+    <div class="times"><span id="np-pos">0:00</span><span id="np-rem">0:00</span></div>
+    <div class="transport">
+      <button class="btn primary" id="btn-play">Play</button>
+      <button class="btn" id="btn-mix">Mix to next</button>
+    </div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Up next</p>
+    <div class="inline">
+      <div><div style="font-weight:700;font-size:18px;overflow-wrap:anywhere" id="nx-title">No song picked yet</div><div class="sub" id="nx-sub"></div></div>
+      <button class="btn small fit" id="btn-change">Pick another</button>
+    </div>
+    <div id="queue-box" hidden><p class="eyebrow" style="margin-top:6px">Requests waiting</p><div class="lines" id="queue"></div></div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Which songs come next</p>
+    <div class="chips" id="mode-chips"></div>
+    <p class="eyebrow">Energy</p>
+    <div class="chips" id="vibe-chips"></div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Rhythm</p>
+    <div class="row">
+      <button class="btn" id="btn-dhol">Dhol loop: off</button>
+      <button class="btn hot" id="btn-drop">Bass drop</button>
+    </div>
+    <div class="field"><label for="dhol-vol">Dhol loudness</label><input type="range" id="dhol-vol" min="0" max="100" value="70"></div>
+  </div>
+</section>
+
+<!-- HYPE -->
+<section id="tab-hype" hidden>
+  <div class="card">
+    <p class="eyebrow">Hype pads</p>
+    <div class="pads" id="pads"></div>
+    <div class="row">
+      <label class="btn small" for="file-clips">Add your own clip</label>
+      <input type="file" id="file-clips" accept="audio/*,.mp3,.m4a,.wav,.aac" multiple hidden>
+      <span class="sub">Record a line in Voice Memos, save it to Files, then add it here.</span>
+    </div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Shout-out to a guest</p>
+    <p class="sub">Tap one or two names, then a line. With no name picked, a random guest is called.</p>
+    <div class="chips" id="guest-chips"></div>
+    <div class="lines" id="shout-lines"></div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Crowd lines</p>
+    <p class="sub">For a real DJ feel, record a line yourself with full energy in Voice Memos, save it to Files, then tap Add my voice. The app adds the horn, echo and cheer.</p>
+    <div class="lines" id="crowd-lines"></div>
+    <input type="file" id="file-line" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
+    <div class="inline">
+      <input type="text" id="say-text" placeholder="Type anything for the MC to say" aria-label="Text for the MC to say">
+      <button class="btn fit hot" id="btn-say">Say it</button>
+    </div>
+  </div>
+</section>
+
+<!-- SONGS -->
+<section id="tab-songs" hidden>
+  <div class="card">
+    <p class="eyebrow">Add songs</p>
+    <p class="sub" id="folder-note">Served next to a dj_songs folder, the app reads it by itself. Otherwise add files here.</p>
+    <div class="inline">
+      <div class="field"><label for="batch-lang">These songs are</label><select id="batch-lang"></select></div>
+      <label class="btn primary fit" for="file-songs" style="align-self:end;display:flex;align-items:center">Choose files</label>
+      <input type="file" id="file-songs" accept="audio/*,.mp3,.m4a,.wav,.aac,.zip,application/zip" multiple hidden>
+    </div>
+    <p class="sub">Easiest: choose one zip of your dj_songs folder. The app reads each song's language from its folder inside the zip. Or pick one language above and select that folder's files.</p>
+    <div class="row">
+      <label class="btn small" for="dir-songs">On a computer: choose the whole dj_songs folder</label>
+      <input type="file" id="dir-songs" webkitdirectory multiple hidden>
+    </div>
+    <div class="row">
+      <button class="btn small" id="btn-tempos">Find tempo of every song</button>
+      <button class="btn small" id="btn-demo-rm" hidden>Remove demo beats</button>
+      <span class="sub" id="lib-count"></span>
+    </div>
+  </div>
+  <div class="inline">
+    <input type="search" id="song-filter" placeholder="Search songs" aria-label="Search songs">
+    <select id="dedicate-to" class="fit" style="width:44%" aria-label="Guest to dedicate a song to"></select>
+  </div>
+  <div class="songs" id="songs"></div>
+</section>
+
+<!-- GAMES -->
+<section id="tab-games" hidden>
+  <div class="card">
+    <p class="eyebrow">Spotlight</p>
+    <p class="sub">Drum roll, then one guest is called to the floor.</p>
+    <div class="big-name" id="spot-name">?</div>
+    <button class="btn primary" id="btn-spot">Pick someone</button>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Freeze dance</p>
+    <p class="sub">The music stops at random moments. Anyone still moving is out.</p>
+    <button class="btn" id="btn-freeze">Start freeze dance</button>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Team battle</p>
+    <div class="inline">
+      <input type="text" id="team-a" aria-label="First team name">
+      <input type="text" id="team-b" aria-label="Second team name">
+    </div>
+    <div class="score"><div class="n" id="score-a">0</div><div class="n" id="score-b">0</div></div>
+    <div class="score">
+      <button class="btn primary" id="btn-cheer-a">Cheer</button>
+      <button class="btn hot" id="btn-cheer-b">Cheer</button>
+    </div>
+    <div class="row">
+      <button class="btn small" id="btn-winner">Announce winner</button>
+      <button class="btn small" id="btn-score-reset">Reset scores</button>
+    </div>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section id="tab-setup" hidden>
+  <div class="card">
+    <p class="eyebrow">Guests</p>
+    <div class="field"><label for="guests">One name per line. Spell names the way they sound.</label><textarea id="guests"></textarea></div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Midnight countdown</p>
+    <div class="field"><label for="mid-time">Count down to</label><input type="datetime-local" id="mid-time"></div>
+    <div class="field"><label for="mid-song">Song that starts at zero</label><select id="mid-song"></select></div>
+    <div class="row">
+      <button class="btn" id="btn-arm">Countdown: on</button>
+      <button class="btn small" id="btn-rehearse">Rehearse it now</button>
+    </div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">MC voice</p>
+    <div class="field"><label for="voice">Voice</label><select id="voice"></select></div>
+    <p class="sub" id="voice-note"></p>
+    <div class="field"><label for="auto-mc">MC speaks when a new song starts</label>
+      <select id="auto-mc"><option value="0">Never</option><option value="3">Every third song</option><option value="1">Every song</option></select></div>
+    <div class="field"><label for="tts-on">Built-in iPhone voice, for lines with no recording</label>
+      <select id="tts-on"><option value="0">Off: only recorded clips speak</option><option value="1">On</option></select></div>
+    <div class="field"><label for="mc-fx">Effects around each MC line</label>
+      <select id="mc-fx"><option value="2">Horn, echo and cheer</option><option value="1">Horn and cheer</option><option value="0">None</option></select></div>
+    <div class="field"><label for="crowd-text">Crowd lines, one per line. After a | you can add the same line in Hindi script for the Hindi voice.</label><textarea id="crowd-text"></textarea></div>
+    <button class="btn small" id="btn-voice-test">Test the voice</button>
+    <p class="eyebrow">Recorded MC voice pack</p>
+    <p class="sub" id="vp-note"></p>
+    <div class="row">
+      <label class="btn small" for="file-pack">Load MC voice pack (zip)</label>
+      <input type="file" id="file-pack" accept=".zip,application/zip,audio/*,.mp3" multiple hidden>
+      <button class="btn small" id="btn-pack-off">Remove voice pack</button>
+    </div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Mixing</p>
+    <div class="field"><label for="fade-len">Blend between songs</label>
+      <select id="fade-len"><option value="4">4 seconds</option><option value="8">8 seconds</option><option value="12">12 seconds</option><option value="16">16 seconds</option></select></div>
+    <div class="field"><label for="song-cap">Play each song for</label>
+      <select id="song-cap"><option value="-1">1 to 1.5 minutes, from its liveliest part</option><option value="0">The full song</option><option value="210">3 and a half minutes at most</option><option value="150">2 and a half minutes at most</option><option value="90">90 seconds at most</option></select></div>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Before the party</p>
+    <ul class="tips">
+      <li>Flip the ring/silent switch to ring, or the iPhone may play nothing.</li>
+      <li>Settings, Display and Brightness, Auto-Lock: set to Never. Music stops if the screen locks.</li>
+      <li>Turn on Do Not Disturb and keep the phone on charge.</li>
+      <li>Keep this page open in front. Use a cable to the speaker if you can.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-tab="mix" class="sel">Mix</button>
+  <button data-tab="hype">Hype</button>
+  <button data-tab="songs">Songs</button>
+  <button data-tab="games">Games</button>
+  <button data-tab="setup">Setup</button>
+</nav>
+
+<div id="caption" role="status" aria-live="polite"></div>
+<div id="toast" role="status"></div>
+<div id="count"><div class="num" id="count-num">10</div><div class="hint" id="count-hint"></div><button class="btn" id="count-close" hidden>Back to the party</button></div>
+<canvas id="confetti" hidden></canvas>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('dhamaal.'+k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('dhamaal.'+k, JSON.stringify(v)); }catch(e){} }
+};
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+let toastT = 0;
+function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3200); }
+
+/* ---------- storage for song files (best effort) ---------- */
+let dbp = null;
+function idb(){
+  if(dbp) return dbp;
+  dbp = new Promise(res => { try{
+    const r = indexedDB.open('dhamaal-dj', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('files');
+    r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null);
+  }catch(e){ res(null); } });
+  return dbp;
+}
+async function idbDo(mode, fn){
+  const db = await idb(); if(!db) return null;
+  return new Promise(res => { try{
+    const tx = db.transaction('files', mode); const rq = fn(tx.objectStore('files'));
+    tx.oncomplete = () => res(rq ? rq.result : true); tx.onerror = tx.onabort = () => res(null);
+  }catch(e){ res(null); } });
+}
+const idbPut = (k, v) => idbDo('readwrite', s => { s.put(v, k); return null; });
+const idbGet = k => idbDo('readonly', s => s.get(k));
+const idbDel = k => idbDo('readwrite', s => { s.delete(k); return null; });
+const idbKeys = () => idbDo('readonly', s => s.getAllKeys());
+
+/* ---------- state ---------- */
+const LANGS = [['hi','Hindi'],['en','English'],['bn','Bengali'],['bh','Bhojpuri'],['ta','Tamil'],['kn','Kannada'],['ph','Pahari'],['ot','Other']];
+const langName = c => (LANGS.find(l => l[0] === c) || LANGS[LANGS.length-1])[1];
+const ENERGY = [[1,'Warm-up'],[2,'Party'],[3,'Peak']];
+const DEMO = [
+  {id:'demo0', title:'Demo beat one', lang:'hi', energy:1, demo:0, avail:true},
+  {id:'demo1', title:'Demo beat two', lang:'bn', energy:2, demo:1, avail:true},
+  {id:'demo2', title:'Demo beat three', lang:'ta', energy:2, demo:2, avail:true},
+  {id:'demo3', title:'Demo beat four', lang:'kn', energy:3, demo:3, avail:true}
+];
+let tracks = store.get('tracks', null);
+if(!tracks || !tracks.length) tracks = DEMO.map(t => ({...t}));
+tracks.forEach(t => { t.played = false; if(t.demo == null) t.avail = false; });
+const files = new Map();
+const zips = new Map();
+/* ---------- zip reading: songs are pulled out one at a time, never the whole zip in memory ---------- */
+async function readZip(file){
+  const tailLen = Math.min(file.size, 66000), tail = new DataView(await file.slice(file.size - tailLen).arrayBuffer());
+  let e = -1; for(let i = tail.byteLength - 22; i >= 0; i--){ if(tail.getUint32(i, true) === 0x06054b50){ e = i; break; } }
+  if(e < 0) throw new Error('notzip');
+  const cdSize = tail.getUint32(e+12, true), cdOff = tail.getUint32(e+16, true);
+  if(cdOff === 0xFFFFFFFF || cdSize === 0xFFFFFFFF) throw new Error('big');
+  const cd = new DataView(await file.slice(cdOff, cdOff + cdSize).arrayBuffer()), dec = new TextDecoder(), out = [];
+  let p = 0;
+  while(p + 46 <= cd.byteLength && cd.getUint32(p, true) === 0x02014b50){
+    const nl = cd.getUint16(p+28, true), el = cd.getUint16(p+30, true), cl = cd.getUint16(p+32, true);
+    out.push({file, name: dec.decode(new Uint8Array(cd.buffer, p+46, nl)), method: cd.getUint16(p+10, true), cs: cd.getUint32(p+20, true), us: cd.getUint32(p+24, true), off: cd.getUint32(p+42, true)});
+    p += 46 + nl + el + cl;
+  }
+  return out;
+}
+async function zipBlob(z){
+  const h = new DataView(await z.file.slice(z.off, z.off + 30).arrayBuffer());
+  if(h.getUint32(0, true) !== 0x04034b50) throw new Error('badzip');
+  const start = z.off + 30 + h.getUint16(26, true) + h.getUint16(28, true), raw = z.file.slice(start, start + z.cs);
+  if(z.method === 0) return raw;
+  if(z.method !== 8 || !window.DecompressionStream) throw new Error('zipmethod');
+  return new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+}
+async function importZip(file){
+  let entries;
+  try{ entries = await readZip(file); }
+  catch(err){ return toast(err.message === 'big' ? 'That zip is over 4 GB. Split it into smaller zips, one per language.' : 'Could not read that zip file.'); }
+  const songs = entries.filter(z => /\.(mp3|m4a|aac|wav)$/i.test(z.name) && !/(^|\/)(__MACOSX\/|\._|\.)/.test(z.name) && z.us > 0);
+  if(!songs.length) return toast('No song files found inside that zip.');
+  if(songs.some(z => z.method === 8) && !window.DecompressionStream) return toast('This browser cannot open a compressed zip. Update iOS, or add the files without zipping.');
+  if(tracks.some(t => t.demo != null) && !started) tracks = tracks.filter(t => t.demo == null);
+  let added = 0; const fresh = [];
+  for(const z of songs){
+    const seg = z.name.split('/'), base = seg[seg.length-1], id = base + '|' + z.us;
+    let lg = 'ot'; for(let i = seg.length - 2; i >= 0 && lg === 'ot'; i--) lg = langFromFolder(seg[i]);
+    let t = byId(id);
+    if(!t){ t = {id, title: cleanTitle(base), lang: lg, energy: 2, played: false}; tracks.push(t); added++; }
+    else if(lg !== 'ot') t.lang = lg;
+    t.avail = true; zips.set(id, z); fresh.push(id);
+  }
+  saveTracks(); renderSongs();
+  toast(songs.length + ' songs read from the zip, ' + added + ' new. Language taken from each folder.');
+  /* keep a copy on this phone so the songs survive a reload */
+  const have = new Set((await idbKeys()) || []); let n = 0;
+  for(const id of fresh){
+    n++; if(have.has(id) || !zips.get(id)) continue;
+    $('#folder-note').textContent = 'Saving songs on this phone: ' + n + ' of ' + fresh.length + '. You can already play.';
+    try{ if(!(await idbPut(id, await zipBlob(zips.get(id))))){ $('#folder-note').textContent = 'Songs are loaded, but this phone would not keep them all. Choose the zip again if the page reloads.'; return; } }
+    catch(err){ const t = byId(id); if(t){ t.avail = false; } }
+  }
+  $('#folder-note').textContent = 'All ' + fresh.length + ' songs from the zip are saved on this phone.'; renderSongs();
+}
+const byId = id => tracks.find(t => t.id === id);
+function langFromFolder(name){
+  const n = String(name || '').toLowerCase();
+  const map = {hindi:'hi', bollywood:'hi', english:'en', bengali:'bn', bangla:'bn', bhojpuri:'bh', tamil:'ta', kannada:'kn', pahari:'ph', garhwali:'ph', kumaoni:'ph', himachali:'ph'};
+  for(const k in map) if(n.includes(k)) return map[k];
+  return 'ot';
+}
+/* when the page is served next to a dj_songs folder, read its song list */
+async function loadFolderLibrary(){
+  let list;
+  try{ const r = await fetch('dj_songs/songs.json', {cache: 'no-store'}); if(!r.ok) return; list = await r.json(); }catch(e){ return; }
+  if(!Array.isArray(list) || !list.length) return;
+  if(!started) tracks = tracks.filter(t => t.demo == null);
+  let added = 0;
+  for(const it of list){
+    if(!it || typeof it.file !== 'string') continue;
+    const id = 'url|' + it.file + '|' + (it.size || 0), parts = it.file.split('/');
+    let t = byId(id);
+    if(!t){ t = {id, title: cleanTitle(parts[parts.length-1]), lang: langFromFolder(it.lang || parts[0]), energy: 2, played: false}; tracks.push(t); added++; }
+    t.url = 'dj_songs/' + parts.map(encodeURIComponent).join('/'); t.avail = true;
+  }
+  saveTracks(); renderSongs();
+  $('#folder-note').textContent = list.length + ' songs read from the dj_songs folder, language taken from each sub-folder.';
+  if(added) toast(added + ' new songs found in dj_songs');
+}
+function cleanTitle(name){
+  let t = name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const cut = t.search(/\s[-–|(\[]?\s*(8K|4K|HD|HQ|Full (Video|Song|Audio)|Video Song|Music Video|Official|Lyrical|Lyric Video|Audio Song|(Hindi|Bengali|Bhojpuri|Tamil|Kannada|Pahari|Garhwali|Kumaoni) (Folk )?Song|Hit Anthem)\b/i);
+  if(cut > 3) t = t.slice(0, cut).trim();
+  return t.replace(/[\s\-–|(\[]+$/, '') || name;
+}
+function saveTracks(){ store.set('tracks', tracks.map(t => ({id:t.id, title:t.title, lang:t.lang, energy:t.energy, anthem:t.anthem, url:t.url, hot:t.hot, bpm:t.bpm, phase:t.phase, dur:t.dur, demo:t.demo}))); }
+
+const cfg = Object.assign({mcFx:2, mode:'rotate', vibe:0, fade:8, cap:0, autoMc:3, voice:'', dholVol:70, armed:true, midSong:'', midTime:'', teamA:'Kids', teamB:'Grown-ups'}, store.get('cfg', {}));
+const saveCfg = () => store.set('cfg', cfg);
+if(!cfg.capV2){ cfg.capV2 = 1; cfg.cap = -1; saveCfg(); }
+if(cfg.tts == null){ cfg.tts = false; saveCfg(); }
+/* where a song is at its liveliest: the loudest 75-second stretch, in seconds from the start */
+function hotStart(buf){
+  const d = buf.getChannelData(0), sr = buf.sampleRate, secs = Math.floor(d.length/sr), W = 75;
+  if(secs < W + 25) return 0;
+  const e = new Float32Array(secs);
+  for(let i = 0; i < secs; i++){ let a = 0; const b = i*sr; for(let j = 0; j < sr; j += 8){ const x = d[b+j]; a += x*x; } e[i] = Math.sqrt(a/(sr/8)); }
+  let sum = 0; for(let i = 0; i < W; i++) sum += e[i];
+  let best = -1, at = 0;
+  for(let st = 0; st + W <= secs - 8; st++){
+    if(st >= 8 && sum > best*1.02){ best = sum; at = st; }
+    sum += e[st+W] - e[st];
+  }
+  return at;
+}
+let guests = store.get('guests', null);
+if(!guests || guests.join() === 'Guest one,Guest two,Guest three') guests = ['Bhujoy','Rajesh','Sanjay','Samrat','Shonu','Himani','Shom','Snehita','Kush','Bidyut','Niko'];
+/* ---------- MC voice pack: recorded clips, one per line, named by key ---------- */
+let specialSong = null;
+const SPECIALS = [['shonu_himani', 'Ab special dance ki baari! Shonu aur Himani, dance floor pe aa jao! Zordaar taaliyan! | अब स्पेशल डांस की बारी! शोनू और हिमानी, डांस फ़्लोर पे आ जाओ! ज़ोरदार तालियाँ!', /gulabi\s*sharara/i, 'Gulabi Sharara']];
+const VP_TEXT = {shonu_himani:'Ab special dance ki baari! Shonu aur Himani, dance floor pe aa jao! Zordaar taaliyan!', welcome:'Good evening Keerthi Harmony! Welcome to the biggest family party of the year!', namaste:'Namaste, namaste! Aaj ki raat, sirf masti!', khaana:'Khaana baad mein, pehle thoda dance ho jaaye!', everybody_floor:'Everybody on the dance floor! Koi baitha nahi rahega!', jo_baitha:'Jo baitha hai, woh khada ho jaaye!', ladies_noise:'Ladies, make some noise!', gents:'Gents, ab aapki baari!', hands_up:'Put your hands up! Haath upar!', make_noise:'Make some noise!', kh_noise:'KH, make some noise!', louder:'Awaaz nahi aa rahi! Louder!', ek_do_teen:'Ek, do, teen, naacho!', jump:'Everybody jump! Jump! Jump!', taaliyan:'Taaliyan! Taaliyan! Taaliyan!', arre_waah:'Arre waah! Kya baat hai!', once_more:'Once more! Ek baar aur!', kids_scream:'Kids, where you at? Scream!', teenagers:'All the teenagers, this one is yours! Let\'s go!', best_move:'Show me your best move!', energy_tonight:'Who\'s got the energy tonight?', kids_vs_parents:'Kids versus parents! Who dances better?', bhujoy_for_you:'Bhujoy, this one is for you!', ladies_thumka:'Ladies, aaj toh aapka thumka banta hai!', rajesh_ke_naam:'Agla gaana Rajesh ke naam! Taaliyan!', agla_dhamaka:'Yeh lo, agla dhamaka!', old_is_gold:'Old is gold! Yeh wala mummy papa ke liye!', spotlight:'Spotlight time! Who is it going to be?', freeze:'Freeze!', dance:'Dance!', dinner:'Dinner is served! Plate bharo, phir wapas aao!', break_over:'Break over! Back to the floor!', ten_minutes:'Ten minutes to midnight! Sab log floor pe!', one_minute:'One minute to go! Apne apne logon ke paas aa jao!', are_you_ready:'Are you ready, Keerthi Harmony?', hny:'Happy New Year!', hny_2027:'Happy New Year 2027! Naya saal mubarak!', gale_lagao:'Sabko gale lagao! Wish everyone!', first_dance:'First dance of 2027! Let\'s go!', party_baaki:'Party abhi baaki hai! Raat abhi baaki hai!', thank_you:'Thank you everyone! Happy New Year, ghar sambhal ke jaana!'};
+const VP_CROWD = ['welcome','namaste','khaana','everybody_floor','jo_baitha','ladies_noise','gents','hands_up','make_noise','kh_noise','louder','ek_do_teen','jump','taaliyan','arre_waah','once_more','kids_scream','teenagers','best_move','energy_tonight','kids_vs_parents','ladies_thumka','agla_dhamaka','old_is_gold','dinner','break_over','ten_minutes','one_minute','are_you_ready','party_baaki','thank_you'];
+const VP_AUTO = ['everybody_floor','jo_baitha','ladies_noise','gents','hands_up','make_noise','kh_noise','louder','ek_do_teen','jump','taaliyan','arre_waah','once_more','kids_scream','teenagers','best_move','energy_tonight','kids_vs_parents','ladies_thumka'];
+const VP_SHOUT = [['giveitup_','Give it up for <b>Name</b>!'],['arre_','Arre <b>Name</b>, kahan chhupe ho? Dance floor pe aao!']];
+const VP_FIXED = ['bhujoy_for_you','rajesh_ke_naam'];
+/* a recorded line that brings its own song: key -> [title test, name shown] */
+const LINE_SONGS = {rajesh_ke_naam: [/aap\s*ke\s*aa\s*ja+ne\s*se/i, 'Aap Ke Aa Jane Se'], bhujoy_for_you: [/dan?da\s*tudung/i, 'Danda Tudung Tudung']};
+function songAfterLine(re, name, waitMs, full){
+  const t = tracks.find(k => k.avail && re.test(k.title));
+  if(!t){ toast('Add the song ' + name + ' to have it start after this line'); return; }
+  if(!started || paused || (next && next.midnight)) return;
+  if(decks[live] && decks[live].track && decks[live].track.id === t.id) return;
+  specialSong = {id: t.id, at: Date.now() + waitMs};
+  if(!fading) prepareNext({id: t.id, full: full, len: full ? 90 : 0}); else setTimeout(() => prepareNext({id: t.id, full: full, len: full ? 90 : 0}), 9000);
+}
+function vpLine(key){
+  const rec = vpPlay(key), ls = LINE_SONGS[key];
+  if(rec && ls) songAfterLine(ls[0], ls[1], vpBuf.get(key).duration*1000 + 1800, false);
+}
+const vpBuf = new Map();
+let vpKeys = store.get('vpKeys', []);
+const slug = x => String(x).toLowerCase().replace(/[^a-z]/g, '');
+const vpOn = () => vpBuf.size > 0;
+function caption(text, ms){ if(!text) return; const cap = $('#caption'); cap.textContent = text; cap.classList.add('show'); clearTimeout(capT); capT = setTimeout(() => cap.classList.remove('show'), ms || 2800); }
+function vpPlay(key, o){
+  const b = vpBuf.get(key); if(!b || !ctx) return false;
+  o = o || {};
+  caption(o.text || VP_TEXT[key] || '', o.quick ? 900 : Math.max(2200, b.duration*1000 + 1200));
+  playVoice(b, o.quick); return true;
+}
+async function importVoicePack(fileList){
+  ensureAudio(); let n = 0;
+  const add = async (name, blob) => {
+    const key = name.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if(!key) return;
+    try{ vpBuf.set(key, await decode(blob)); if(!vpKeys.includes(key)) vpKeys.push(key); idbPut('vp|' + key, blob); n++; }catch(e){}
+  };
+  for(const f of fileList){
+    if(/\.zip$/i.test(f.name)){
+      let entries = []; try{ entries = await readZip(f); }catch(e){ toast('Could not read that zip file.'); continue; }
+      for(const z of entries){ if(/\.(mp3|m4a|aac|wav)$/i.test(z.name) && !/(^|\/)(__MACOSX\/|\._|\.)/.test(z.name)){ try{ await add(z.name, await zipBlob(z)); }catch(e){} } }
+    }else await add(f.name, f);
+  }
+  store.set('vpKeys', vpKeys); renderLines(); vpNote();
+  toast(n ? n + ' MC voice clips loaded' : 'No voice clips found in that selection');
+}
+function vpNote(){ const el = $('#vp-note'); if(el) el.textContent = vpOn() ? vpBuf.size + ' recorded MC clips are loaded. Lines with a clip use the recorded voice; the rest use the voice chosen above.' : (vpKeys.length ? 'Recorded clips are saved on this phone and load after your first tap.' : 'No recorded voice pack loaded yet.'); }
+const LANG_HI = {hi:'हिंदी', en:'इंग्लिश', bn:'बंगाली', bh:'भोजपुरी', ta:'तमिल', kn:'कन्नड़', ph:'पहाड़ी', ot:''};
+/* each line: what shows on screen | what a Hindi voice reads */
+const DEFAULT_CROWD = ['Bangalore! Shor machao! | बैंगलोर! शोर मचाओ!','Haath upar! Sabke haath upar! | हाथ ऊपर! सबके हाथ ऊपर!','Awaaz nahi aa rahi! Zor se! | आवाज़ नहीं आ रही! ज़ोर से!','Ek, do, teen, naacho! | एक, दो, तीन, नाचो!','Jo baitha hai, woh khada ho jaaye! | जो बैठा है, वो खड़ा हो जाए!','Taaliyan! Taaliyan! Taaliyan! | तालियाँ! तालियाँ! तालियाँ!','Arre waah! Kya baat hai! | अरे वाह! क्या बात है!','Ladies, shor machao! | लेडीज़, शोर मचाओ!','Gents, ab aapki baari! | जेंट्स, अब आपकी बारी!','Bachcha party, cheekho! | बच्चा पार्टी, चीखो!','Uncle aunty, floor pe aa jao! | अंकल आंटी, फ़्लोर पे आ जाओ!','Raat abhi baaki hai! | रात अभी बाक़ी है!','Yeh lo, agla dhamaka! | ये लो, अगला धमाका!','Shobai nacho! | शोबाई नाचो!','Ellarum aadunga! | एल्लारुम आडुंगा!','Ellaru kuniyiri! | एल्लारू कुणियिरि!'];
+let crowd = store.get('crowd3', DEFAULT_CROWD);
+let lineClips = store.get('lineClips', {});
+const lineBuf = new Map();
+let pendingLine = -1;
+const SHOUTS = ['{a}, yeh gaana aapke naam! | {a}, ये गाना आपके नाम!','{a} ke liye zordaar taaliyan! | {a} के लिए ज़ोरदार तालियाँ!','Arre {a}, kahan chhupe ho? Dance floor pe aao! | अरे {a}, कहाँ छुपे हो? डांस फ़्लोर पे आओ!','{a}, aaj toh aapka thumka banta hai! | {a}, आज तो आपका ठुमका बनता है!','{a} ji, sharmaana mana hai! Aa jao! | {a} जी, शर्माना मना है! आ जाओ!','Oye hoye! {a} ne toh aag laga di! | ओए होए! {a} ने तो आग लगा दी!','{a} aur {b}, ho jaaye muqabla! | {a} और {b}, हो जाए मुक़ाबला!'];
+let selGuests = [];
+let queue = [];
+let clips = store.get('clips', []);
+const clipBuf = new Map();
+
+/* ---------- tempo detection (pure) ---------- */
+/*TEMPO-START*/
+function analyzeTempo(data, sr){
+  const hop = Math.max(1, Math.round(sr/200)), fps = sr/hop, total = data.length;
+  const segLen = Math.min(total, Math.floor(sr*45));
+  const start = Math.max(0, Math.min(total - segLen, Math.floor(total*0.25)));
+  const n = Math.floor(segLen/hop);
+  if(n < fps*8) return null;
+  const eF = new Float32Array(n), eL = new Float32Array(n);
+  let lp = 0; const a = 1 - Math.exp(-2*Math.PI*150/sr);
+  for(let i = 0; i < n; i++){
+    let sf = 0, sl = 0; const b = start + i*hop;
+    for(let j = 0; j < hop; j++){ const x = data[b+j]; lp += a*(x - lp); sf += x*x; sl += lp*lp; }
+    eF[i] = Math.sqrt(sf/hop); eL[i] = Math.sqrt(sl/hop);
+  }
+  const o = new Float32Array(n);
+  for(let i = 1; i < n; i++) o[i] = Math.max(0, eF[i]-eF[i-1]) + 2*Math.max(0, eL[i]-eL[i-1]);
+  const pre = new Float64Array(n+1);
+  for(let i = 0; i < n; i++) pre[i+1] = pre[i] + o[i];
+  const w = Math.round(fps*0.5), f = new Float32Array(n);
+  let energy = 0;
+  for(let i = 0; i < n; i++){
+    const lo = Math.max(0, i-w), hi = Math.min(n, i+w+1);
+    f[i] = Math.max(0, o[i] - (pre[hi]-pre[lo])/(hi-lo)); energy += f[i];
+  }
+  if(energy <= 1e-6) return null;
+  const ac = lag => { let s = 0; const m = n - lag; for(let i = 0; i < m; i++) s += f[i]*f[i+lag]; return s/m; };
+  const lmin = Math.floor(fps*60/185), lmax = Math.ceil(fps*60/68);
+  const acs = new Float32Array(2*lmax+2);
+  for(let L = lmin; L <= 2*lmax+1; L++) acs[L] = ac(L);
+  let best = -1, bl = 0;
+  for(let L = lmin; L <= lmax; L++){
+    const bpm = 60*fps/L, wgt = Math.exp(-0.5*Math.pow(Math.log2(bpm/118)/0.6, 2));
+    const sc = (acs[L] + 0.6*acs[2*L]) * wgt;
+    if(sc > best){ best = sc; bl = L; }
+  }
+  if(!bl) return null;
+  let m4 = 4*bl, v4 = -1; const near = {};
+  for(let L = 4*bl-4; L <= 4*bl+4; L++){ near[L] = ac(L); if(near[L] > v4){ v4 = near[L]; m4 = L; } }
+  let fine = m4;
+  if(near[m4-1] != null && near[m4+1] != null){
+    const d = near[m4-1] - 2*near[m4] + near[m4+1];
+    if(d < 0) fine = m4 + 0.5*(near[m4-1] - near[m4+1])/d;
+  }
+  const P = fine/4;
+  let bp = 0, bs = -1;
+  for(let ph = 0; ph < P; ph += 0.5){
+    let s = 0; for(let k = 0; ; k++){ const i = Math.round(ph + k*P); if(i >= n) break; s += f[i]; }
+    if(s > bs){ bs = s; bp = ph; }
+  }
+  const bpm = 60*fps/P, per = 60/bpm;
+  let phase = ((start/hop + bp - 0.5)/fps) % per; if(phase < 0) phase += per;
+  return {bpm, phase};
+}
+/*TEMPO-END*/
+
+/* ---------- audio engine ---------- */
+let ctx = null, master, duck, hp, fxBus, dholBus, decks = [], live = 0;
+let next = null, prepSeq = 0, fading = null, started = false, paused = false, wantStart = false;
+let lastLang = '', lastOther = '', songCount = 0;
+const duckWhy = new Set();
+const noiseCache = new WeakMap();
+function noise(ac){
+  let b = noiseCache.get(ac);
+  if(!b){ b = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate); const d = b.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random()*2-1; noiseCache.set(ac, b); }
+  return b;
+}
+class Deck{
+  constructor(){ this.gain = ctx.createGain(); this.gain.gain.value = 0; this.gain.connect(hp); this.track = null; this.buffer = null; this.src = null; this.playing = false; this.offset = 0; this.t0 = 0; this.rate = 1; }
+  load(track, buffer){ this.unload(); this.track = track; this.buffer = buffer; }
+  pos(){ return this.playing ? this.offset + Math.max(0, ctx.currentTime - this.t0)*this.rate : this.offset; }
+  start(when, offset, rate){
+    this.stopSrc();
+    const s = ctx.createBufferSource(); s.buffer = this.buffer; s.playbackRate.value = rate; s.connect(this.gain);
+    when = Math.max(when, ctx.currentTime); offset = Math.max(0, Math.min(offset, this.buffer.duration - 1));
+    s.start(when, offset); this.src = s; this.offset = offset; this.t0 = when; this.rate = rate; this.playing = true;
+    s.onended = () => { if(this.src === s){ this.playing = false; this.src = null; deckEnded(this); } };
+  }
+  setRate(r){ if(!this.playing || ctx.currentTime < this.t0){ return; } this.offset = this.pos(); this.t0 = ctx.currentTime; this.rate = r; this.src.playbackRate.setValueAtTime(r, ctx.currentTime); }
+  stopSrc(){ if(this.src){ const s = this.src; this.src = null; s.onended = null; try{ s.stop(); }catch(e){} try{ s.disconnect(); }catch(e){} } }
+  unload(){ this.stopSrc(); this.playing = false; this.buffer = null; this.track = null; this.offset = 0; this.rate = 1; const g = this.gain.gain; g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(0, ctx.currentTime); }
+}
+function ensureAudio(){
+  if(ctx){ if(ctx.state === 'suspended' && !paused) ctx.resume(); return; }
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+  ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint:'playback'});
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -6; comp.ratio.value = 6; comp.connect(ctx.destination);
+  master = ctx.createGain(); master.gain.value = 0.9; master.connect(comp);
+  duck = ctx.createGain(); duck.connect(master);
+  hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 20; hp.Q.value = 0.7; hp.connect(duck);
+  dholBus = ctx.createGain(); dholBus.gain.value = cfg.dholVol/100; dholBus.connect(duck);
+  fxBus = ctx.createGain(); fxBus.gain.value = 0.9; fxBus.connect(master);
+  decks = [new Deck(), new Deck()];
+  ctx.resume();
+  keepAwake();
+}
+let wake = null;
+async function keepAwake(){ try{ if(navigator.wakeLock && !wake){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } }catch(e){} }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && ctx){ keepAwake(); if(!paused) ctx.resume(); } });
+
+function applyDuck(){
+  if(!ctx) return;
+  const target = duckWhy.has('freeze') ? 0.0001 : duckWhy.size ? 0.22 : 1;
+  duck.gain.setTargetAtTime(target, ctx.currentTime, target < 0.5 ? 0.06 : 0.2);
+}
+function setDuck(why, on){ if(on) duckWhy.add(why); else duckWhy.delete(why); applyDuck(); }
+
+function decode(blob){
+  return blob.arrayBuffer().then(ab => new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if(p && p.catch) p.catch(rej); }));
+}
+async function getBuffer(t){
+  if(t.demo != null) return renderDemo(t.demo);
+  if(t.url && !files.get(t.id)){ const r = await fetch(t.url); if(!r.ok) throw new Error('missing'); return decode(await r.blob()); }
+  let blob = files.get(t.id);
+  if(!blob && zips.get(t.id)) blob = await zipBlob(zips.get(t.id));
+  if(!blob) blob = await idbGet(t.id);
+  if(!blob) throw new Error('missing');
+  return decode(blob);
+}
+
+/* ---------- synth voices: demo beats, dhol, pads ---------- */
+function kick(ac, t, dest, vol){
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t+0.12);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.3);
+  o.connect(g).connect(dest); o.start(t); o.stop(t+0.32);
+}
+function burst(ac, t, dest, vol, dur, type, freq, q){
+  const s = ac.createBufferSource(); s.buffer = noise(ac); const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = freq; fl.Q.value = q || 1;
+  const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+  s.connect(fl).connect(g).connect(dest); s.start(t, Math.random()); s.stop(t+dur+0.02);
+}
+function tone(ac, t, dest, type, f0, f1, dur, vol, cutoff){
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); if(f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t+dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t+0.012); g.gain.setValueAtTime(vol, t+Math.max(0.013, dur-0.05)); g.gain.linearRampToValueAtTime(0.0001, t+dur);
+  let node = o;
+  if(cutoff){ const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cutoff; o.connect(fl); node = fl; }
+  node.connect(g).connect(dest); o.start(t); o.stop(t+dur+0.02);
+}
+function renderDemo(n){
+  const bpm = [96,104,112,124][n], root = [55,65.4,49,58.3][n], sr = 44100, len = 46, beat = 60/bpm;
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const oc = new OC(2, sr*len, sr); const out = oc.createGain(); out.gain.value = 0.8; out.connect(oc.destination);
+  const steps = [1,1,1.5,1,1.2,1,1.5,2];
+  for(let i = 0, t = 0.05; t < len-1; i++, t += beat/2){
+    if(i%2 === 0) kick(oc, t, out, 0.9); else burst(oc, t, out, 0.22, 0.05, 'highpass', 7000);
+    if(i%4 === 2) burst(oc, t, out, 0.4, 0.14, 'bandpass', 1800, 1);
+    tone(oc, t, out, 'sawtooth', root*steps[i%8], root*steps[i%8], beat*0.42, 0.22, 500);
+    if(i%16 === 0 || i%16 === 6 || i%16 === 11) tone(oc, t, out, 'triangle', root*8*(1+n*0.06), root*8*(1+n*0.06), beat*0.9, 0.12, 3000);
+  }
+  return oc.startRendering();
+}
+const DHOL_LOW = [0,3,6,8,11,14], DHOL_HIGH = [0,2,4,6,8,10,12,14,15];
+function dholHit(step, t){
+  if(DHOL_LOW.includes(step)){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(step%8 === 0 ? 150 : 120, t); o.frequency.exponentialRampToValueAtTime(52, t+0.16);
+    g.gain.setValueAtTime(step%8 === 0 ? 1 : 0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.26);
+    o.connect(g).connect(dholBus); o.start(t); o.stop(t+0.28);
+  }
+  if(DHOL_HIGH.includes(step)){
+    const acc = step%4 === 0 ? 0.5 : 0.28;
+    burst(ctx, t, dholBus, acc, 0.06, 'bandpass', 1900, 3);
+    tone(ctx, t, dholBus, 'triangle', 430, 380, 0.07, acc*0.6);
+  }
+}
+let dholOn = false, dholLast = 0;
+function beatGrid(){
+  const A = decks[live];
+  if(A && A.playing && A.track && A.track.bpm) return {per: 60/(A.track.bpm*A.rate), origin: ctx.currentTime + ((A.track.phase||0) - A.pos())/A.rate};
+  return {per: 60/110, origin: 0};
+}
+function dholTick(){
+  if(!dholOn || !ctx || ctx.state !== 'running') return;
+  const g = beatGrid(), sd = g.per/4, now = ctx.currentTime;
+  let n = Math.ceil((now + 0.03 - g.origin)/sd);
+  for(; g.origin + n*sd < now + 0.16; n++){
+    const t = g.origin + n*sd;
+    if(t > dholLast + sd*0.5){ dholHit(((n%16)+16)%16, t); dholLast = t; }
+  }
+}
+setInterval(dholTick, 50);
+
+const PADS = [
+  ['Air horn','', t => { [0,0.2,0.4].forEach((d,i) => [233,311,370].forEach(f => tone(ctx, t+d, fxBus, 'sawtooth', f*1.02, f*(i===2?0.96:1), i===2?0.9:0.15, 0.2, 2600))); }],
+  ['Siren','', t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; for(let i = 0; i < 5; i++){ o.frequency.setValueAtTime(650, t+i*0.4); o.frequency.linearRampToValueAtTime(1250, t+i*0.4+0.2); o.frequency.linearRampToValueAtTime(650, t+i*0.4+0.4); } g.gain.setValueAtTime(0.22, t); g.gain.setValueAtTime(0.22, t+1.9); g.gain.linearRampToValueAtTime(0.0001, t+2); o.connect(g).connect(fxBus); o.start(t); o.stop(t+2.05); }],
+  ['Drum roll','', t => drumRoll(t)],
+  ['Applause','v2', t => applause(t, 2.6)],
+  ['Riser','v2', t => { const d = beatGrid().per*4; const s = ctx.createBufferSource(); s.buffer = noise(ctx); s.loop = true; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(8000, t+d); const g = ctx.createGain(); g.gain.setValueAtTime(0.05, t); g.gain.linearRampToValueAtTime(0.5, t+d); g.gain.linearRampToValueAtTime(0.0001, t+d+0.05); s.connect(f).connect(g).connect(fxBus); s.start(t); s.stop(t+d+0.1); tone(ctx, t, fxBus, 'sawtooth', 110, 880, d, 0.12, 3000); }],
+  ['Boom','v2', t => boom(t)],
+  ['Laser','v3', t => { for(let i = 0; i < 3; i++) tone(ctx, t+i*0.12, fxBus, 'square', 2400, 180, 0.11, 0.16); }],
+  ['Clap along','v3', t => { const g = beatGrid(); let k = Math.ceil((t + 0.05 - g.origin)/g.per); for(let i = 0; i < 8; i++) burst(ctx, g.origin + (k+i)*g.per, fxBus, 0.7, 0.12, 'bandpass', 1300, 1.2); }],
+  ['Whistle','v3', t => { [0,0.28].forEach(d => { const o = ctx.createOscillator(), g = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(); o.frequency.value = 2900; l.frequency.value = 28; lg.gain.value = 180; l.connect(lg).connect(o.frequency); g.gain.setValueAtTime(0.0001, t+d); g.gain.linearRampToValueAtTime(0.25, t+d+0.02); g.gain.linearRampToValueAtTime(0.0001, t+d+(d?0.5:0.2)); o.connect(g).connect(fxBus); o.start(t+d); l.start(t+d); o.stop(t+d+0.6); l.stop(t+d+0.6); }); }]
+];
+function drumRoll(t){ let x = t, gap = 0.09; while(x < t+1.5){ burst(ctx, x, fxBus, 0.35, 0.07, 'bandpass', 1700, 1); x += gap; gap = Math.max(0.035, gap*0.93); } burst(ctx, t+1.55, fxBus, 0.6, 1.2, 'highpass', 5000); kick(ctx, t+1.55, fxBus, 1); return 1.6; }
+function applause(t, dur){
+  const s = ctx.createBufferSource(); s.buffer = noise(ctx); s.loop = true; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.6;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.4, t+0.3); g.gain.setValueAtTime(0.4, t+dur*0.6); g.gain.linearRampToValueAtTime(0.0001, t+dur);
+  s.connect(f).connect(g).connect(fxBus); s.start(t); s.stop(t+dur+0.05);
+  for(let i = 0; i < dur*14; i++) burst(ctx, t+Math.random()*dur*0.9, fxBus, 0.25, 0.05, 'bandpass', 900+Math.random()*1600, 2);
+}
+function boom(t){ const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(34, t+1); g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t+1.3); o.connect(g).connect(fxBus); o.start(t); o.stop(t+1.35); burst(ctx, t, fxBus, 0.5, 0.5, 'lowpass', 900); }
+function bassDrop(){
+  ensureAudio(); const t = ctx.currentTime, d = beatGrid().per*4;
+  hp.frequency.cancelScheduledValues(t); hp.frequency.setValueAtTime(Math.max(20, hp.frequency.value), t);
+  hp.frequency.exponentialRampToValueAtTime(700, t+0.15); hp.frequency.setValueAtTime(700, t+d); hp.frequency.exponentialRampToValueAtTime(20, t+d+0.04);
+  PADS[4][2](t); boom(t+d);
+}
+function playClip(name){ ensureAudio(); const b = clipBuf.get(name); if(!b) return toast('Clip is still loading'); playVoice(b); }
+
+/* ---------- MC voice ---------- */
+let voices = [], voice = null, capT = 0, sayT = 0;
+function loadVoices(){
+  try{ voices = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^(en|hi|bn|ta|kn)/i.test(v.lang)); }catch(e){ voices = []; }
+  voices.sort((a, b) => rank(a) - rank(b));
+  voice = voices.find(v => v.name === cfg.mcVoice) || voices[0] || null;
+  const sel = $('#voice');
+  sel.innerHTML = voices.length ? voices.map(v => `<option value="${esc(v.name)}"${voice && v.name === voice.name ? ' selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('') : '<option value="">No voice found</option>';
+  $('#voice-note').textContent = voices.length ? 'A Hindi voice gives the party-DJ lines in proper Hindi. For a better one, download an Enhanced Hindi voice: iPhone Settings, Accessibility, Spoken Content, Voices, Hindi.' : 'This browser gave no voice. Lines still show on screen in large text so you can shout them yourself, and your own recorded clips work.';
+}
+function rank(v){ const l = v.lang.replace('_','-').toLowerCase(); return l === 'hi-in' ? 0 : l === 'en-in' ? 1 : l.startsWith('en') ? 2 : 3; }
+let sayToken = 0;
+function stinger(t){ burst(ctx, t, fxBus, 0.5, 0.12, 'bandpass', 1800, 1); [311, 370].forEach(f => tone(ctx, t, fxBus, 'sawtooth', f, f*0.97, 0.16, 0.14, 2600)); }
+function utter(text, o, vol){
+  const u = new SpeechSynthesisUtterance(text);
+  if(voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-IN';
+  u.rate = o.rate || 1.12; u.pitch = 1.3; u.volume = vol;
+  return u;
+}
+function say(text, o){
+  o = o || {};
+  if(!cfg.tts) return; /* built-in voice switched off: only recorded clips speak */
+  const cap = $('#caption'); cap.textContent = text; cap.classList.add('show'); clearTimeout(capT);
+  const est = Math.max(1400, text.length*85 + 900);
+  capT = setTimeout(() => cap.classList.remove('show'), o.quick ? 900 : est + 800);
+  const fx = !o.quick && cfg.mcFx > 0 && ctx && ctx.state === 'running';
+  const token = ++sayToken;
+  if(fx) stinger(ctx.currentTime);
+  if(!window.speechSynthesis){ if(fx) applause(ctx.currentTime + 0.4, 1.4); return; }
+  try{
+    speechSynthesis.cancel();
+    const spoken = o.hi && voice && /^hi/i.test(voice.lang) ? o.hi : text;
+    const u = utter(spoken, o, 1);
+    if(!o.quick){
+      setDuck('voice', true); clearTimeout(sayT);
+      let ended = false;
+      const done = () => { if(token !== sayToken) return; clearTimeout(sayT); setDuck('voice', false); };
+      const after = () => {
+        if(ended || token !== sayToken) return; ended = true;
+        if(fx) applause(ctx.currentTime + 0.05, 1.5);
+        const tail = spoken.replace(/[!?.,\s]+$/, '').split(/[\s,!]+/).pop();
+        if(fx && cfg.mcFx >= 2 && tail){
+          try{ const e1 = utter(tail, o, 0.4), e2 = utter(tail, o, 0.18); e2.onend = done; e2.onerror = done; speechSynthesis.speak(e1); speechSynthesis.speak(e2); }catch(e){ done(); }
+        }else done();
+      };
+      u.onend = after; u.onerror = after; sayT = setTimeout(() => { after(); done(); }, est + 4000);
+    }
+    speechSynthesis.speak(u);
+  }catch(e){ setDuck('voice', false); }
+}
+/* a recorded voice line: louder, with a DJ echo, music dipped, cheer after */
+function playVoice(buf, quick){
+  ensureAudio();
+  if(quick){ const q = ctx.createBufferSource(); q.buffer = buf; const g = ctx.createGain(); g.gain.value = 1.6; q.connect(g).connect(fxBus); q.start(); return; }
+  const t = ctx.currentTime, s2 = ctx.createBufferSource(); s2.buffer = buf;
+  const dry = ctx.createGain(); dry.gain.value = 1.5; s2.connect(dry).connect(fxBus);
+  if(cfg.mcFx >= 2){
+    const d = ctx.createDelay(1); d.delayTime.value = 0.27; const fb = ctx.createGain(); fb.gain.value = 0.38; const wet = ctx.createGain(); wet.gain.value = 0.45;
+    s2.connect(d); d.connect(fb).connect(d); d.connect(wet).connect(fxBus);
+    setTimeout(() => { try{ wet.disconnect(); fb.disconnect(); }catch(e){} }, (buf.duration + 3)*1000);
+  }
+  if(cfg.mcFx > 0) stinger(t);
+  setDuck('clip', true);
+  s2.onended = () => { setTimeout(() => setDuck('clip', false), cfg.mcFx >= 2 ? 700 : 100); if(cfg.mcFx > 0) applause(ctx.currentTime + 0.05, 1.5); };
+  s2.start(t + (cfg.mcFx > 0 ? 0.12 : 0));
+}
+function pickGuests(n){
+  const pool = guests.slice(); const out = selGuests.filter(g => pool.includes(g)).slice(0, n);
+  while(out.length < n && pool.length > out.length){ const g = rnd(pool); if(!out.includes(g)) out.push(g); }
+  return out;
+}
+function sayLine(line, vars, o){
+  const parts = line.split('|').map(x => x.trim());
+  const g = line.includes('{a}') ? pickGuests(line.includes('{b}') ? 2 : 1) : [];
+  const sub = x => x && x.replace(/\{a\}/g, g[0] || 'sab log').replace(/\{b\}/g, g[1] || 'sab log').replace(/\{(\w+)\}/g, (m, k) => vars && vars[k] != null ? vars[k] : m);
+  say(sub(parts[0]), Object.assign({hi: sub(parts[1])}, o || {}));
+}
+
+/* ---------- picking and mixing ---------- */
+function vibeNow(){
+  if(cfg.vibe) return cfg.vibe;
+  const left = midTarget() - Date.now();
+  if(!cfg.armed || isNaN(left)) return 0;
+  return blockNow(left)[0];
+}
+/* the evening's waves, counted in hours before midnight: [energy, name] */
+function blockNow(left){
+  const h = left/3600e3;
+  if(h > 6 || h <= -1.5) return [0, 'Open play'];
+  if(h > 5) return [1, 'Warm-up'];
+  if(h > 4) return [2, 'First push'];
+  if(h > 3.5) return [1, 'Dinner and rest'];
+  if(h > 2.25) return [2, 'Carnival'];
+  if(h > 1.75) return [1, 'Breather'];
+  if(h > 0.5) return [2, 'The build'];
+  return [3, h > 0 ? 'Run-up to midnight' : 'Peak'];
+}
+function pickNext(skipId){
+  const liveId = decks[live] && decks[live].track ? decks[live].track.id : '';
+  const ok = t => t.avail && t.id !== liveId && t.id !== skipId;
+  let c = tracks.filter(t => ok(t) && !t.played);
+  if(!c.length){ tracks.forEach(t => { if(t.id !== liveId) t.played = false; }); c = tracks.filter(ok); }
+  if(!c.length) return null;
+  if(cfg.mode === 'rotate'){
+    /* Hindi-led: every other song is Hindi, the rest take turns */
+    const hi = c.filter(t => t.lang === 'hi');
+    if(lastLang !== 'hi' && hi.length) c = hi;
+    else{
+      const order = LANGS.map(l => l[0]).filter(l => l !== 'hi'); const st = order.indexOf(lastOther);
+      for(let i = 1; i <= order.length; i++){ const l = order[(st+i) % order.length]; const f = c.filter(t => t.lang === l); if(f.length){ c = f; break; } }
+    }
+  }else if(cfg.mode !== 'any'){
+    let f = c.filter(t => t.lang === cfg.mode);
+    if(!f.length) f = tracks.filter(t => ok(t) && t.lang === cfg.mode);
+    if(f.length) c = f;
+  }
+  const v = vibeNow();
+  if(v){ const f = c.filter(t => (t.energy||2) === v); if(f.length) c = f; }
+  const A = decks[live], cur = A && A.track && A.track.bpm ? A.track.bpm : 0;
+  if(cur){ c = c.slice().sort((x, y) => dist(x, cur) - dist(y, cur)).slice(0, 3); }
+  return rnd(c);
+}
+function dist(t, cur){ if(!t.bpm) return 14; return Math.min(Math.abs(t.bpm-cur), Math.abs(t.bpm*2-cur), Math.abs(t.bpm/2-cur)); }
+
+async function prepareNext(force, skipId){
+  if(!ctx || fading) return;
+  const seq = ++prepSeq, B = decks[1-live];
+  if(next && next.req && !next.midnight) queue.unshift({id: next.track.id, to: next.to});
+  let item = force || null, req = false;
+  if(!item && queue.length){ item = queue.shift(); req = true; }
+  if(!item){ const t = pickNext(skipId); if(t) item = {id: t.id}; }
+  const t = item && byId(item.id);
+  B.unload();
+  if(!t || !t.avail){ next = null; renderNext(); renderQueue(); if(item && queue.length) return prepareNext(); return; }
+  next = {track: t, ready: false, to: item.to, midnight: !!item.midnight, full: !!item.full, len: item.len || 0, req};
+  renderNext(); renderQueue();
+  try{
+    const buf = await getBuffer(t);
+    if(seq !== prepSeq) return;
+    if(t.bpm == null){ const r = analyzeTempo(buf.getChannelData(0), buf.sampleRate); t.bpm = r ? r.bpm : 0; t.phase = r ? r.phase : 0; }
+    t.dur = buf.duration; if(t.hot == null) t.hot = t.demo != null ? 0 : hotStart(buf); saveTracks();
+    B.load(t, buf); next.ready = true; renderNext(); renderSongs();
+  }catch(e){
+    if(seq !== prepSeq) return;
+    t.avail = false; next = null; toast('Could not load "' + t.title + '". Add the file again.'); renderSongs(); renderNext();
+    setTimeout(() => prepareNext(), 60);
+  }
+}
+const CURVE_IN = new Float32Array(33), CURVE_OUT = new Float32Array(33);
+for(let i = 0; i <= 32; i++){ CURVE_IN[i] = Math.sin(i/32*Math.PI/2); CURVE_OUT[i] = Math.cos(i/32*Math.PI/2); }
+function startFade(dur){
+  const A = decks[live], B = decks[1-live];
+  if(fading || !next || !next.ready || !B.buffer) return;
+  const now = ctx.currentTime, ta = A.track, tb = B.track;
+  const clip = cfg.cap === -1 && !next.midnight && (!next.full || next.len) && tb.demo == null;
+  let when = now + 0.12, rate = 1, off = clip ? (tb.hot || 0) : 0, synced = false;
+  if(!A.playing) dur = 0;
+  if(A.playing && dur > 1 && ta && ta.bpm && tb.bpm){
+    const r = ta.bpm*A.rate/tb.bpm;
+    for(const m of [1, 2, 0.5]){ if(r*m > 0.92 && r*m < 1.09){ rate = r*m; synced = true; break; } }
+    if(synced){ const per = 60/ta.bpm, p = A.pos(), k = Math.ceil((p + 0.12*A.rate - (ta.phase||0))/per); when = now + ((ta.phase||0) + k*per - p)/A.rate; const pb = 60/tb.bpm, ph = tb.phase || 0; off = off > ph ? ph + Math.ceil((off - ph)/pb)*pb : ph; }
+  }
+  const ga = A.gain.gain, gb = B.gain.gain;
+  ga.cancelScheduledValues(now); gb.cancelScheduledValues(now); gb.setValueAtTime(0, now);
+  if(dur > 0.2){
+    ga.setValueAtTime(1, now);
+    try{ gb.setValueCurveAtTime(CURVE_IN, when, dur); ga.setValueCurveAtTime(CURVE_OUT, when, dur); }
+    catch(e){ gb.linearRampToValueAtTime(1, when+dur); ga.setValueAtTime(1, when); ga.linearRampToValueAtTime(0, when+dur); }
+  }else{ gb.setValueAtTime(1, when); ga.setValueAtTime(0, when); dur = 0.05; }
+  B.start(when, off, rate);
+  B.endAt = clip ? off + (next.len || 60 + Math.random()*30) : 0;
+  fading = {end: when + dur};
+  if(cfg.auto && dur > 1 && !next.to && !next.midnight && vibeNow() >= 2 && Math.random() < 0.3) PADS[rnd([0, 4])][2](when);
+  tb.played = true; lastLang = tb.lang; if(tb.lang !== 'hi') lastOther = tb.lang; songCount++;
+  const info = next; next = null;
+  if(info.midnight || info.full){ /* these have their own announcement */ }
+  else if(info.to){ if(!vpPlay('giveitup_' + slug(info.to), {text: 'This one is for ' + info.to + '! Give it up!'})) sayLine('Agla gaana {to} ke naam! Taaliyan! | अगला गाना {to} के नाम! तालियाँ!', {to: info.to}); }
+  else if(cfg.autoMc && songCount > 1 && songCount % cfg.autoMc === 0){
+    const v = {L: langName(tb.lang), LH: LANG_HI[tb.lang]};
+    if(!vpPlay(Math.random() < 0.6 ? 'round_' + tb.lang : 'agla_dhamaka', {text: 'Ab baari hai ' + langName(tb.lang) + ' gaane ki! Shor machao!'}) && !vpPlay('agla_dhamaka')) sayLine(tb.lang === 'ot' ? rnd(['Agla gaana, ho jao shuru! {a}, kahan ho? | अगला गाना, हो जाओ शुरू! {a}, कहाँ हो?', 'Yeh lo ek aur dhamaka! Shor machao! | ये लो एक और धमाका! शोर मचाओ!']) : rnd(['Ab baari hai {L} gaane ki! Shor machao! | अब बारी है {LH} गाने की! शोर मचाओ!', '{L} waalon, yeh aapke liye! | {LH} वालों, ये आपके लिए!', 'Yeh lo {L} dhamaka! {a}, kahan ho? | ये लो {LH} धमाका! {a}, कहाँ हो?']), v);
+  }
+  renderNext(); renderQueue(); renderSongs();
+}
+function deckEnded(d){ if(d === decks[live] && !fading && started){ wantStart = true; if(!next) prepareNext(); } }
+function togglePlay(){
+  ensureAudio();
+  if(!started){ started = true; wantStart = true; if(!next) prepareNext(); }
+  else if(paused){ paused = false; ctx.resume(); }
+  else{ paused = true; ctx.suspend(); }
+  tick();
+}
+function mixNow(){
+  ensureAudio();
+  if(paused){ paused = false; ctx.resume(); }
+  if(!started){ return togglePlay(); }
+  if(fading) return;
+  if(next && next.ready) startFade(Math.min(cfg.fade, 6)); else { toast('Next song is still loading'); if(!next) prepareNext(); }
+}
+function enqueue(id, to){
+  ensureAudio();
+  queue.push({id, to});
+  if(!fading && !(next && (next.req || next.midnight))){ if(next) next.req = false; prepareNext(); } else renderQueue();
+  toast(to ? 'Dedicated to ' + to + '. Playing next.' : 'Added to requests');
+}
+
+/* ---------- midnight ---------- */
+const mid = {testAt: 0, counting: false, lastSec: 0, min1: false, pre: false, doneFor: 0};
+function defaultMid(){ const n = new Date(); const ny = new Date(n.getFullYear()+1, 0, 1); const d = (ny - n) < 45*86400e3 ? ny : new Date(n.getFullYear(), n.getMonth(), n.getDate()+1); return localISO(d); }
+function localISO(d){ const p = x => String(x).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
+function midTarget(){ return mid.testAt || new Date(cfg.midTime).getTime(); }
+function midnightTick(){
+  const real = !mid.testAt;
+  if(real && !cfg.armed) return;
+  const T = midTarget(); if(isNaN(T) || mid.doneFor === T) return;
+  const rem = T - Date.now();
+  if(rem < -3000){ if(real) mid.doneFor = T; return; }
+  if(real && rem <= 600500 && rem > 590000 && !mid.min10){ mid.min10 = true; vpPlay('ten_minutes'); }
+  if(real && rem <= 24000 && rem > 16000 && !mid.ready){ mid.ready = true; vpPlay('are_you_ready'); }
+  if(real && rem <= 60500 && rem > 50000 && !mid.min1){ mid.min1 = true; if(!vpPlay('one_minute')) sayLine('Bas ek minute baaki! Sab taiyaar ho jao! | बस एक मिनट बाकी! सब तैयार हो जाओ!'); }
+  if(rem <= 30000 && !mid.pre && ctx && started){
+    mid.pre = true;
+    const t = byId(cfg.midSong) || tracks.filter(x => x.avail).sort((a, b) => (b.energy||2) - (a.energy||2))[0];
+    if(t && !fading) prepareNext({id: t.id, midnight: true});
+  }
+  if(rem <= 10400 && !mid.counting){ mid.counting = true; mid.lastSec = 0; setDuck('count', true); $('#count').classList.add('show'); $('#count-close').hidden = true; $('#count-num').className = 'num'; $('#count-hint').textContent = real ? '' : 'Rehearsal'; }
+  if(mid.counting && rem > 0){
+    const sec = Math.ceil(rem/1000);
+    if(sec !== mid.lastSec && sec <= 10){ mid.lastSec = sec; $('#count-num').textContent = sec; if(!vpPlay('count_' + String(sec).padStart(2, '0'), {quick: true, text: String(sec)})) say(String(sec), {quick: true, rate: 1.25}); if(ctx) tone(ctx, ctx.currentTime, fxBus, 'square', sec <= 3 ? 1320 : 880, sec <= 3 ? 1320 : 880, 0.09, 0.18); }
+  }
+  if(rem <= 0){
+    mid.doneFor = T; mid.counting = false; setDuck('count', false);
+    const yr = real ? new Date(T).getFullYear() : new Date().getFullYear()+1;
+    $('#count-num').className = 'num hny'; $('#count-num').textContent = 'Happy New Year ' + yr + '!'; $('#count-hint').textContent = ''; $('#count-close').hidden = false;
+    if(vpPlay('hny')){ setTimeout(() => vpPlay('hny_2027'), 3200); setTimeout(() => vpPlay('gale_lagao'), 11000); setTimeout(() => vpPlay('first_dance'), 24000); }
+    else sayLine('Happy New Year! Naya saal mubarak! | हैप्पी न्यू ईयर! नया साल मुबारक!');
+    confetti();
+    if(ctx){ const t = ctx.currentTime; PADS[0][2](t); applause(t+0.3, 4); boom(t); if(next && next.midnight && next.ready && !fading) startFade(0.4); }
+    setTimeout(() => { $('#count').classList.remove('show'); }, 9000);
+    if(!real){ mid.testAt = 0; mid.doneFor = 0; mid.pre = false; mid.min1 = false; }
+  }
+}
+function confetti(){
+  const c = $('#confetti'); c.hidden = false; const W = c.width = innerWidth, H = c.height = innerHeight, g = c.getContext('2d');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ c.hidden = true; return; }
+  const cols = ['#ffb21a','#ff3d8b','#2fd3c0','#fbeedd'];
+  const ps = Array.from({length: 140}, () => ({x: Math.random()*W, y: -Math.random()*H, v: 2+Math.random()*4, s: 5+Math.random()*7, c: rnd(cols), w: Math.random()*6}));
+  const t0 = performance.now();
+  (function step(now){
+    g.clearRect(0, 0, W, H);
+    ps.forEach(p => { p.y += p.v; p.x += Math.sin((now/200)+p.w)*1.5; g.fillStyle = p.c; g.fillRect(p.x, p.y, p.s, p.s*0.6); });
+    if(now - t0 < 8000) requestAnimationFrame(step); else { g.clearRect(0, 0, W, H); c.hidden = true; }
+  })(t0);
+}
+
+/* ---------- games ---------- */
+let lastSpot = '', freezeOn = false, freezeT = 0;
+function playCrowd(i){
+  const k = crowd[i].split('|')[0].trim(), buf = lineBuf.get(k);
+  if(buf){ const cap = $('#caption'); cap.textContent = k; cap.classList.add('show'); clearTimeout(capT); capT = setTimeout(() => cap.classList.remove('show'), 2500); playVoice(buf); }
+  else sayLine(crowd[i]);
+}
+/* ---------- autopilot: the app hosts the night by itself ---------- */
+const ap = {line: 0, shout: 0, spot: 0, a1: 0, a2: 0};
+const mins = (a, b) => (a + Math.random()*(b - a))*60e3;
+function apReset(){ const n = Date.now(); ap.line = n + mins(1.5, 3); ap.shout = n + mins(3, 5); ap.spot = n + mins(18, 25); }
+function queueAnthems(){ const an = tracks.filter(t => t.anthem && t.avail); an.forEach(t => queue.push({id: t.id})); if(an.length){ if(!fading && !(next && (next.req || next.midnight))){ if(next) next.req = false; prepareNext(); } else renderQueue(); } }
+function autopilotTick(){
+  const left = midTarget() - Date.now(), blk = cfg.armed && !isNaN(left) ? blockNow(left) : [0, 'Open play'];
+  $('#ap-status').textContent = cfg.auto ? 'Now: ' + blk[1] + '. The app picks songs, talks to the crowd and runs the countdown.' : 'Off: you press the pads and lines yourself.';
+  if(!cfg.auto || !ctx || !started || paused || mid.counting || freezeOn || duckWhy.size) return;
+  const n = Date.now(), T = midTarget();
+  if(ap.block !== blk[1]){ const was = ap.block; ap.block = blk[1]; const k = {'First push': 'everybody_floor', 'Dinner and rest': 'dinner', 'Carnival': 'break_over', 'Breather': 'old_is_gold', 'The build': 'everybody_floor'}[blk[1]]; if(was && k && vpPlay(k)){ ap.line = Math.max(ap.line, n + 70e3); ap.shout = Math.max(ap.shout, n + 70e3); return; } }
+  if(cfg.armed && !isNaN(left)){
+    if(left <= 30*60e3 && left > 0 && ap.a1 !== T){ ap.a1 = T; queueAnthems(); }
+    if(left <= -8*60e3 && left > -60*60e3 && ap.a2 !== T){ ap.a2 = T; queueAnthems(); }
+  }
+  const push = () => { const m = n + 70e3; ap.line = Math.max(ap.line, m); ap.shout = Math.max(ap.shout, m); ap.spot = Math.max(ap.spot, m); };
+  const calm = blk[0] === 1;
+  if(n >= ap.spot && !calm && guests.length){ spotlight(); ap.spot = n + mins(20, 30); push(); }
+  else if(n >= ap.shout && guests.length){ if(vpOn()){ const sv = selGuests; selGuests = []; vpShout(Math.random() < 0.5 ? 0 : 1); selGuests = sv; } else sayLine(rnd(SHOUTS)); ap.shout = n + mins(calm ? 9 : 5, calm ? 13 : 8); push(); }
+  else if(n >= ap.line && crowd.length){ const pool = VP_AUTO.filter(k => vpBuf.has(k)); if(pool.length) vpPlay(rnd(pool)); else playCrowd(Math.floor(Math.random()*crowd.length)); ap.line = n + mins(calm ? 7 : 3.5, calm ? 10 : 6); push(); }
+}
+function autoLabel(){ $('#btn-auto').textContent = 'Autopilot: ' + (cfg.auto ? 'on' : 'off'); $('#btn-auto').classList.toggle('on', !!cfg.auto); }
+function spotlight(){
+  ensureAudio(); if(!guests.length) return toast('Add guest names in Setup first');
+  let g = rnd(guests); if(guests.length > 1) while(g === lastSpot) g = rnd(guests); lastSpot = g;
+  $('#spot-name').textContent = '...';
+  const intro = vpPlay('spotlight') ? vpBuf.get('spotlight').duration + 1.2 : 0;
+  const d = intro + 1.6; setTimeout(() => { if(ctx) drumRoll(ctx.currentTime); }, intro*1000);
+  setTimeout(() => { $('#spot-name').textContent = g; if(!vpPlay('name_' + slug(g), {text: g + '!'})) sayLine(rnd(['{g}! Spotlight aap par hai! Dikhao apna jalwa! | {g}! स्पॉटलाइट आप पर है! दिखाओ अपना जलवा!', '{g}! Beech mein aao, thumka lagao! | {g}! बीच में आओ, ठुमका लगाओ!', 'Arre {g}! Aaj aapki baari hai! | अरे {g}! आज आपकी बारी है!']), {g}); }, d*1000);
+}
+function freezeLoop(){
+  if(!freezeOn) return;
+  freezeT = setTimeout(() => {
+    if(!freezeOn) return;
+    setDuck('freeze', true); if(!vpPlay('freeze', {quick: true})) sayLine('Freeze! | फ़्रीज़!', null, {quick: true});
+    freezeT = setTimeout(() => { setDuck('freeze', false); if(freezeOn){ if(!vpPlay('dance', {quick: true})) sayLine('Nacho! | नाचो!', null, {quick: true}); freezeLoop(); } }, 4000 + Math.random()*3000);
+  }, 12000 + Math.random()*18000);
+}
+function toggleFreeze(){
+  ensureAudio(); freezeOn = !freezeOn; clearTimeout(freezeT); setDuck('freeze', false);
+  $('#btn-freeze').textContent = freezeOn ? 'Stop freeze dance' : 'Start freeze dance'; $('#btn-freeze').classList.toggle('on', freezeOn);
+  if(freezeOn){ sayLine('Freeze dance! Gaana ruka, toh aap bhi ruko! | फ़्रीज़ डांस! गाना रुका, तो आप भी रुको!'); freezeLoop(); }
+}
+const score = {a: 0, b: 0};
+function cheer(k){ ensureAudio(); score[k]++; $('#score-'+k).textContent = score[k]; applause(ctx.currentTime, 1.6); }
+
+/* ---------- rendering ---------- */
+function renderChips(){
+  const modes = [['rotate','Hindi-led mix']].concat(LANGS.map(l => [l[0], l[1]+' only']), [['any','Anything']]);
+  $('#mode-chips').innerHTML = modes.map(m => `<button class="chip${cfg.mode === m[0] ? ' sel' : ''}" data-mode="${m[0]}">${m[1]}</button>`).join('');
+  const vibes = [[0,'Auto']].concat(ENERGY);
+  $('#vibe-chips').innerHTML = vibes.map(v => `<button class="chip${cfg.vibe === v[0] ? ' sel' : ''}" data-vibe="${v[0]}">${v[1]}</button>`).join('');
+}
+function renderNext(){
+  const t = next && next.track;
+  $('#nx-title').textContent = t ? t.title : (started ? 'No more songs to pick' : 'No song picked yet');
+  $('#nx-sub').textContent = t ? [langName(t.lang), next.ready ? (t.bpm ? Math.round(t.bpm)+' BPM' : 'ready') : 'loading...', next.to ? 'for '+next.to : '', next.midnight ? 'midnight song' : ''].filter(Boolean).join(' · ') : '';
+}
+function renderQueue(){
+  $('#queue-box').hidden = !queue.length;
+  $('#queue').innerHTML = queue.map((q, i) => { const t = byId(q.id); return `<button class="line" data-unq="${i}">${esc(t ? t.title : '?')}${q.to ? ' <b>for '+esc(q.to)+'</b>' : ''} <span class="sub">(tap to remove)</span></button>`; }).join('');
+}
+function renderSongs(){
+  const f = $('#song-filter').value.trim().toLowerCase();
+  const list = tracks.map((t, i) => [t, i]).filter(x => !f || x[0].title.toLowerCase().includes(f));
+  $('#songs').innerHTML = list.map(([t, i]) => `<div class="song${t.avail ? '' : ' gone'}">
+    <div class="nm">${esc(t.title)}</div>
+    <div class="st">${t.avail ? (t.bpm ? Math.round(t.bpm)+' BPM' : '') + (t.played ? ' · played' : '') : 'file missing, add again'}</div>
+    <div class="ctl">
+      <select id="lang-${i}" data-lang="${i}" aria-label="Language">${LANGS.map(l => `<option value="${l[0]}"${t.lang === l[0] ? ' selected' : ''}>${l[1]}</option>`).join('')}</select>
+      <select id="en-${i}" data-en="${i}" aria-label="Energy">${ENERGY.map(e => `<option value="${e[0]}"${(t.energy||2) === e[0] ? ' selected' : ''}>${e[1]}</option>`).join('')}</select>
+      <button class="btn small" data-q="${i}"${t.avail ? '' : ' disabled'}>Play next</button>
+      <button class="btn small" data-ded="${i}"${t.avail ? '' : ' disabled'}>Dedicate</button>
+      <button class="btn small${t.anthem ? ' on' : ''}" data-an="${i}" aria-pressed="${t.anthem ? 'true' : 'false'}">Anthem${t.anthem ? ': yes' : ''}</button>
+      <button class="btn small" data-rm="${i}" aria-label="Remove ${esc(t.title)}">Remove</button>
+    </div></div>`).join('') || '<p class="sub">No songs match.</p>';
+  const have = tracks.filter(t => t.avail).length;
+  $('#lib-count').textContent = have + ' of ' + tracks.length + ' songs ready';
+  $('#btn-demo-rm').hidden = !tracks.some(t => t.demo != null);
+  const ms = $('#mid-song');
+  ms.innerHTML = '<option value="">Pick the highest-energy song for me</option>' + tracks.map(t => `<option value="${esc(t.id)}"${cfg.midSong === t.id ? ' selected' : ''}>${esc(t.title)}</option>`).join('');
+}
+function renderGuests(){
+  selGuests = selGuests.filter(g => guests.includes(g));
+  $('#guest-chips').innerHTML = guests.map((g, i) => `<button class="chip${selGuests.includes(g) ? ' sel' : ''}" data-guest="${i}">${esc(g)}</button>`).join('') || '<span class="sub">Add guest names in Setup.</span>';
+  $('#dedicate-to').innerHTML = '<option value="">Dedicate to...</option>' + guests.map(g => `<option>${esc(g)}</option>`).join('');
+}
+function renderLines(){
+  const sp = SPECIALS.map((x, i) => `<button class="line" data-special="${i}"><b>Special:</b> ${esc(x[1].split('|')[0].trim())}</button>`).join('');
+  if(vpOn()){
+    $('#shout-lines').innerHTML = VP_SHOUT.map((t, i) => `<button class="line" data-vshout="${i}">${t[1]}</button>`).join('') + VP_FIXED.filter(k => vpBuf.has(k)).map(k => `<button class="line" data-vp="${k}">${esc(VP_TEXT[k])}</button>`).join('') + sp;
+    $('#crowd-lines').innerHTML = VP_CROWD.filter(k => vpBuf.has(k)).map(k => `<button class="line" data-vp="${k}">${esc(VP_TEXT[k])}</button>`).join('');
+    return;
+  }
+  $('#shout-lines').innerHTML = SHOUTS.map((s, i) => `<button class="line" data-shout="${i}">${esc(s.split('|')[0].trim()).replace('{a}','<b>Name</b>').replace('{b}','<b>Name</b>')}</button>`).join('') + sp;
+  $('#crowd-lines').innerHTML = crowd.map((s, i) => { const k = s.split('|')[0].trim(); return `<div class="inline"><button class="line" data-crowd="${i}">${esc(k)}</button><button class="btn small fit${lineClips[k] ? ' on' : ''}" data-voice="${i}">${lineClips[k] ? 'My voice: on' : 'Add my voice'}</button></div>`; }).join('');
+}
+function renderPads(){
+  $('#pads').innerHTML = PADS.map((p, i) => `<button class="pad ${p[1]}" data-pad="${i}">${p[0]}</button>`).join('') + clips.map((c, i) => `<button class="pad v2" data-clip="${i}">${esc(c.replace(/\.[^.]+$/, ''))}</button>`).join('');
+}
+function tick(){
+  const A = ctx ? decks[live] : null;
+  if(ctx && !paused){
+    if(fading && ctx.currentTime >= fading.end){ decks[live].unload(); live = 1-live; fading = null; prepareNext(); }
+    if(wantStart && next && next.ready && !fading){ wantStart = false; startFade(0); }
+    if(specialSong && !fading && next && next.ready && next.track.id === specialSong.id && Date.now() >= specialSong.at){ specialSong = null; startFade(3); }
+    const L = decks[live];
+    if(!fading && L.playing && L.buffer){
+      const end = L.endAt ? Math.min(L.buffer.duration, L.endAt) : cfg.cap > 0 ? Math.min(L.buffer.duration, cfg.cap) : L.buffer.duration;
+      const left = (end - L.pos())/L.rate;
+      if(next && next.ready && !next.midnight && left <= cfg.fade + 1.5) startFade(Math.min(cfg.fade, Math.max(0.3, left - 0.3)));
+      if(L.rate !== 1){ const d = 1 - L.rate; L.setRate(Math.abs(d) < 0.004 ? 1 : L.rate + Math.sign(d)*0.003); }
+    }
+    if(!next && !fading && started && prepIdle()) prepareNext();
+  }
+  midnightTick(); autopilotTick();
+  const showing = ctx ? (fading ? decks[1-live] : decks[live]) : null, t = showing && showing.track;
+  const isLive = !!(ctx && started && !paused && t);
+  $('#status').textContent = isLive ? 'Live' : paused ? 'Paused' : 'Ready'; $('#status').classList.toggle('live', isLive);
+  $('#btn-play').textContent = !started ? 'Play' : paused ? 'Resume' : 'Pause';
+  document.body.classList.toggle('playing', isLive);
+  if(t){
+    $('#np-title').textContent = t.title; $('#np-lang').hidden = false; $('#np-lang').textContent = langName(t.lang);
+    const bpm = t.bpm ? t.bpm*showing.rate : 0; $('#np-bpm').textContent = bpm ? Math.round(bpm)+' BPM' : '';
+    if(bpm) document.body.style.setProperty('--beat', (60/bpm).toFixed(3)+'s');
+    const dur = showing.buffer ? showing.buffer.duration : 0, p = Math.min(dur, showing.pos());
+    $('#np-prog').style.width = dur ? (p/dur*100).toFixed(1)+'%' : '0'; $('#np-pos').textContent = fmt(p); $('#np-rem').textContent = '-' + fmt(dur - p);
+  }else if(started){ $('#np-title').textContent = wantStart ? 'Loading the first song...' : 'Nothing playing'; }
+  const T = new Date(cfg.midTime).getTime(), left = T - Date.now();
+  $('#clock').innerHTML = cfg.armed && left > 0 ? (left < 3600e3 ? '<b>' + fmt(left/1000) + '</b> to midnight' : left < 86400e3 ? '<b>' + Math.floor(left/3600e3) + 'h ' + Math.floor(left%3600e3/60e3) + 'm</b> to midnight' : '<b>' + Math.ceil(left/86400e3) + ' days</b> to go') : '';
+}
+let idleAt = 0;
+function prepIdle(){ const n = Date.now(); if(n - idleAt < 3000) return false; idleAt = n; return tracks.some(t => t.avail); }
+setInterval(tick, 200);
+
+/* ---------- events ---------- */
+$('#nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if(!b) return;
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('sel', x === b));
+  ['mix','hype','songs','games','setup'].forEach(n => { $('#tab-'+n).hidden = n !== b.dataset.tab; });
+  $('#main').scrollTop = 0; store.set('tab', b.dataset.tab);
+});
+$('#btn-play').addEventListener('click', togglePlay);
+$('#btn-mix').addEventListener('click', mixNow);
+$('#btn-auto').addEventListener('click', () => {
+  cfg.auto = !cfg.auto; if(cfg.auto){ cfg.vibe = 0; if(!cfg.autoMc) cfg.autoMc = 3; $('#auto-mc').value = String(cfg.autoMc); apReset(); }
+  saveCfg(); autoLabel(); renderChips();
+  if(cfg.auto && !started){ togglePlay(); setTimeout(() => vpPlay('welcome'), 6000); } else if(cfg.auto && paused) togglePlay();
+});
+$('#btn-change').addEventListener('click', () => { ensureAudio(); if(fading) return; if(next && (next.req || next.midnight)) return toast('That one was requested. Use Mix to next to skip it.'); const skip = next ? next.track.id : ''; prepareNext(null, skip); });
+$('#mode-chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if(!b) return; cfg.mode = b.dataset.mode; saveCfg(); renderChips();
+  if(ctx && started && cfg.mode !== 'rotate' && cfg.mode !== 'any' && !vpPlay('round_' + cfg.mode, {text: 'Ab baari hai ' + langName(cfg.mode) + ' gaane ki! Shor machao!'})) sayLine('{L} round! Ho jao shuru! | {LH} राउंड! हो जाओ शुरू!', {L: langName(cfg.mode), LH: LANG_HI[cfg.mode]});
+  if(ctx && !fading && !(next && (next.req || next.midnight))) prepareNext();
+});
+$('#vibe-chips').addEventListener('click', e => { const b = e.target.closest('[data-vibe]'); if(!b) return; cfg.vibe = +b.dataset.vibe; saveCfg(); renderChips(); if(ctx && !fading && !(next && (next.req || next.midnight))) prepareNext(); });
+$('#btn-dhol').addEventListener('click', () => { ensureAudio(); dholOn = !dholOn; dholLast = ctx.currentTime; $('#btn-dhol').textContent = 'Dhol loop: ' + (dholOn ? 'on' : 'off'); $('#btn-dhol').classList.toggle('on', dholOn); });
+$('#dhol-vol').addEventListener('input', e => { cfg.dholVol = +e.target.value; saveCfg(); if(ctx) dholBus.gain.value = cfg.dholVol/100; });
+$('#btn-drop').addEventListener('click', bassDrop);
+$('#queue').addEventListener('click', e => { const b = e.target.closest('[data-unq]'); if(!b) return; queue.splice(+b.dataset.unq, 1); renderQueue(); });
+$('#pads').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return; ensureAudio();
+  if(b.dataset.pad != null) PADS[+b.dataset.pad][2](ctx.currentTime); else if(b.dataset.clip != null) playClip(clips[+b.dataset.clip]);
+});
+$('#guest-chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-guest]'); if(!b) return; const g = guests[+b.dataset.guest];
+  if(selGuests.includes(g)) selGuests = selGuests.filter(x => x !== g); else { selGuests.push(g); if(selGuests.length > 2) selGuests.shift(); }
+  renderGuests();
+});
+function vpShout(i){
+  let g = pickGuests(1)[0]; if(!g) return false;
+  if(!cfg.tts && !vpBuf.has(VP_SHOUT[i][0] + slug(g))){
+    const ok = guests.filter(x => vpBuf.has(VP_SHOUT[i][0] + slug(x)));
+    if(!ok.length || selGuests.length){ if(!cfg.auto || selGuests.length) toast('No recording of this line for ' + (selGuests.length ? g : 'any guest') + ' yet'); return false; }
+    g = rnd(ok);
+  }
+  if(vpPlay(VP_SHOUT[i][0] + slug(g), {text: VP_SHOUT[i][1].replace(/<\/?b>/g, '').replace('Name', g)})) return true;
+  sayLine(i ? 'Arre {a}, kahan chhupe ho? Dance floor pe aao! | अरे {a}, कहाँ छुपे हो? डांस फ़्लोर पे आओ!' : '{a} ke liye zordaar taaliyan! | {a} के लिए ज़ोरदार तालियाँ!'); return true;
+}
+$('#shout-lines').addEventListener('click', e => {
+  const x = e.target.closest('[data-special]'); if(x){ ensureAudio(); const sp = SPECIALS[+x.dataset.special]; const rec = vpPlay(sp[0]); if(!rec) sayLine(sp[1]);
+    songAfterLine(sp[2], sp[3], rec ? vpBuf.get(sp[0]).duration*1000 + 1800 : 8500, true);
+    return; }
+  const v = e.target.closest('[data-vshout]'); if(v){ ensureAudio(); vpShout(+v.dataset.vshout); return; }
+  const k = e.target.closest('[data-vp]'); if(k){ ensureAudio(); vpLine(k.dataset.vp); return; }
+  const b = e.target.closest('[data-shout]'); if(!b) return; ensureAudio(); sayLine(SHOUTS[+b.dataset.shout]);
+});
+$('#crowd-lines').addEventListener('click', e => {
+  const pk = e.target.closest('[data-vp]'); if(pk){ ensureAudio(); vpLine(pk.dataset.vp); return; }
+  const v = e.target.closest('[data-voice]');
+  if(v){
+    const k = crowd[+v.dataset.voice].split('|')[0].trim();
+    if(lineClips[k]){ delete lineClips[k]; lineBuf.delete(k); idbDel('line|' + k); store.set('lineClips', lineClips); renderLines(); toast('Back to the built-in voice for this line'); }
+    else { pendingLine = +v.dataset.voice; $('#file-line').click(); }
+    return;
+  }
+  const b = e.target.closest('[data-crowd]'); if(!b) return; ensureAudio();
+  playCrowd(+b.dataset.crowd);
+});
+$('#file-line').addEventListener('change', async e => {
+  const f = (e.target.files || [])[0]; e.target.value = ''; if(!f || pendingLine < 0 || !crowd[pendingLine]) return; ensureAudio();
+  const k = crowd[pendingLine].split('|')[0].trim();
+  try{ lineBuf.set(k, await decode(f)); lineClips[k] = 1; store.set('lineClips', lineClips); idbPut('line|' + k, f); renderLines(); toast('Your voice is set for this line. Tap the line to hear it.'); }
+  catch(err){ toast('Could not read that recording'); }
+});
+$('#btn-say').addEventListener('click', () => { const v = $('#say-text').value.trim(); if(v){ ensureAudio(); say(v); } });
+$('#say-text').addEventListener('keydown', e => { if(e.key === 'Enter') $('#btn-say').click(); });
+
+async function importSongs(e, byFolder){
+  const zipFiles = Array.from(e.target.files || []).filter(f => /\.zip$/i.test(f.name));
+  if(zipFiles.length){ e.target.value = ''; for(const z of zipFiles) await importZip(z); return; }
+  const list = Array.from(e.target.files || []).filter(f => /\.(mp3|m4a|aac|wav)$/i.test(f.name) && !f.name.startsWith('.')); e.target.value = ''; if(!list.length) return;
+  const lang = $('#batch-lang').value; let added = 0, kept = true;
+  if(tracks.some(t => t.demo != null) && !started){ tracks = tracks.filter(t => t.demo == null); }
+  for(const f of list){
+    const id = f.name + '|' + f.size; let t = byId(id);
+    const seg = byFolder && f.webkitRelativePath ? f.webkitRelativePath.split('/') : null;
+    const lg = seg && seg.length >= 2 ? langFromFolder(seg[seg.length-2]) : lang;
+    if(!t){ t = {id, title: cleanTitle(f.name), lang: lg, energy: 2, played: false}; tracks.push(t); added++; }
+    else if(seg) t.lang = lg;
+    t.avail = true; files.set(id, f);
+  }
+  saveTracks(); renderSongs();
+  toast(added + ' songs added' + (byFolder ? ', language taken from each folder' : ' as ' + langName(lang)));
+  for(const f of list){ if(!(await idbPut(f.name + '|' + f.size, f))){ kept = false; break; } }
+  if(!kept) toast('Songs are loaded, but this phone would not keep them. Choose the files again if the page reloads.');
+}
+$('#file-songs').addEventListener('change', e => importSongs(e, false));
+$('#dir-songs').addEventListener('change', e => importSongs(e, true));
+$('#file-clips').addEventListener('change', async e => {
+  const list = Array.from(e.target.files || []); e.target.value = ''; if(!list.length) return; ensureAudio();
+  for(const f of list){
+    try{ clipBuf.set(f.name, await decode(f)); if(!clips.includes(f.name)) clips.push(f.name); idbPut('clip|' + f.name, f); }catch(err){ toast('Could not read ' + f.name); }
+  }
+  store.set('clips', clips); renderPads();
+});
+$('#song-filter').addEventListener('input', renderSongs);
+$('#songs').addEventListener('change', e => {
+  const s = e.target; if(s.dataset.lang != null){ tracks[+s.dataset.lang].lang = s.value; } else if(s.dataset.en != null){ tracks[+s.dataset.en].energy = +s.value; } else return; saveTracks();
+});
+$('#songs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.q != null) enqueue(tracks[+b.dataset.q].id);
+  else if(b.dataset.ded != null){ const to = $('#dedicate-to').value; if(!to) return toast('Choose a guest in the box above first'); enqueue(tracks[+b.dataset.ded].id, to); }
+  else if(b.dataset.an != null){ const t = tracks[+b.dataset.an]; t.anthem = !t.anthem; saveTracks(); renderSongs(); }
+  else if(b.dataset.rm != null){
+    const t = tracks[+b.dataset.rm];
+    if(ctx && decks.some(d => d.track === t)) return toast('That song is on a deck right now');
+    tracks.splice(+b.dataset.rm, 1); files.delete(t.id); idbDel(t.id); queue = queue.filter(q => q.id !== t.id); saveTracks(); renderSongs(); renderQueue();
+  }
+});
+$('#btn-demo-rm').addEventListener('click', () => { if(ctx && decks.some(d => d.track && d.track.demo != null)) return toast('A demo beat is playing. Mix to a real song first.'); tracks = tracks.filter(t => t.demo == null); queue = []; saveTracks(); renderSongs(); renderQueue(); });
+let scanning = false;
+$('#btn-tempos').addEventListener('click', async () => {
+  if(scanning) return; ensureAudio(); scanning = true;
+  const todo = tracks.filter(t => t.avail && t.bpm == null); let n = 0;
+  for(const t of todo){
+    $('#lib-count').textContent = 'Finding tempo ' + (++n) + ' of ' + todo.length + '...';
+    try{ const buf = await getBuffer(t); const r = analyzeTempo(buf.getChannelData(0), buf.sampleRate); t.bpm = r ? r.bpm : 0; t.phase = r ? r.phase : 0; t.dur = buf.duration; }catch(e){ if(t.demo == null) t.avail = false; }
+    await new Promise(r => setTimeout(r, 30));
+  }
+  scanning = false; saveTracks(); renderSongs(); toast(todo.length ? 'Tempos found' : 'Every song already has a tempo');
+});
+
+$('#btn-spot').addEventListener('click', spotlight);
+$('#btn-freeze').addEventListener('click', toggleFreeze);
+$('#btn-cheer-a').addEventListener('click', () => cheer('a'));
+$('#btn-cheer-b').addEventListener('click', () => cheer('b'));
+$('#btn-score-reset').addEventListener('click', () => { score.a = score.b = 0; $('#score-a').textContent = $('#score-b').textContent = '0'; });
+$('#btn-winner').addEventListener('click', () => { ensureAudio(); const a = cfg.teamA, b = cfg.teamB; if(score.a === score.b) sayLine('{x} aur {y}, muqabla barabar! Ek round aur! | {x} और {y}, मुक़ाबला बराबर! एक राउंड और!', {x: a, y: b}); else { const w = score.a > score.b ? a : b; applause(ctx.currentTime, 3); sayLine('Aur jeet gaye, {w}! Zordaar taaliyan! | और जीत गए, {w}! ज़ोरदार तालियाँ!', {w}); } });
+['a','b'].forEach(k => { const el = $('#team-'+k), key = k === 'a' ? 'teamA' : 'teamB'; el.value = cfg[key]; el.addEventListener('input', () => { cfg[key] = el.value.trim() || (k === 'a' ? 'Team one' : 'Team two'); saveCfg(); $('#btn-cheer-'+k).textContent = 'Cheer ' + cfg[key]; }); $('#btn-cheer-'+k).textContent = 'Cheer ' + cfg[key]; });
+
+$('#guests').addEventListener('input', e => { guests = e.target.value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean); store.set('guests', guests); renderGuests(); });
+$('#crowd-text').addEventListener('input', e => { crowd = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); store.set('crowd3', crowd); renderLines(); });
+$('#voice').addEventListener('change', e => { cfg.mcVoice = e.target.value; saveCfg(); voice = voices.find(v => v.name === cfg.mcVoice) || null; });
+$('#file-pack').addEventListener('change', e => { const l = Array.from(e.target.files || []); e.target.value = ''; if(l.length) importVoicePack(l); });
+$('#btn-pack-off').addEventListener('click', () => { vpKeys.forEach(k => idbDel('vp|' + k)); vpKeys = []; vpBuf.clear(); store.set('vpKeys', vpKeys); renderLines(); vpNote(); toast('Voice pack removed'); });
+$('#btn-voice-test').addEventListener('click', () => { ensureAudio(); const was = cfg.tts; cfg.tts = true; sayLine('Namaste Bangalore! {a}, naachne ke liye taiyaar? | नमस्ते बैंगलोर! {a}, नाचने के लिए तैयार?');  cfg.tts = was; });
+$('#auto-mc').addEventListener('change', e => { cfg.autoMc = +e.target.value; saveCfg(); });
+$('#tts-on').addEventListener('change', e => { cfg.tts = e.target.value === '1'; saveCfg(); });
+$('#mc-fx').addEventListener('change', e => { cfg.mcFx = +e.target.value; saveCfg(); });
+$('#fade-len').addEventListener('change', e => { cfg.fade = +e.target.value; saveCfg(); });
+$('#song-cap').addEventListener('change', e => { cfg.cap = +e.target.value; saveCfg(); });
+$('#mid-time').addEventListener('change', e => { cfg.midTime = e.target.value; saveCfg(); mid.doneFor = 0; mid.pre = false; mid.min1 = false; mid.counting = false; mid.min10 = false; mid.ready = false; });
+$('#mid-song').addEventListener('change', e => { cfg.midSong = e.target.value; saveCfg(); });
+function armLabel(){ $('#btn-arm').textContent = 'Countdown: ' + (cfg.armed ? 'on' : 'off'); $('#btn-arm').classList.toggle('on', cfg.armed); }
+$('#btn-arm').addEventListener('click', () => { cfg.armed = !cfg.armed; saveCfg(); armLabel(); });
+$('#btn-rehearse').addEventListener('click', () => { ensureAudio(); mid.counting = false; mid.pre = false; mid.doneFor = 0; mid.testAt = Date.now() + 13000; toast('Rehearsal starts in a few seconds'); });
+$('#count-close').addEventListener('click', () => $('#count').classList.remove('show'));
+
+/* ---------- boot ---------- */
+if(!cfg.midTime || new Date(cfg.midTime).getTime() < Date.now() - 6*3600e3){ cfg.midTime = defaultMid(); }
+$('#mid-time').value = cfg.midTime;
+$('#batch-lang').innerHTML = LANGS.map(l => `<option value="${l[0]}">${l[1]}</option>`).join('');
+$('#guests').value = guests.join('\n'); $('#crowd-text').value = crowd.join('\n');
+$('#auto-mc').value = String(cfg.autoMc); $('#mc-fx').value = String(cfg.mcFx); $('#tts-on').value = cfg.tts ? '1' : '0'; $('#fade-len').value = String(cfg.fade); $('#song-cap').value = String(cfg.cap); $('#dhol-vol').value = cfg.dholVol;
+armLabel(); autoLabel(); apReset(); vpNote(); renderChips(); renderSongs(); renderGuests(); renderLines(); renderPads(); renderNext(); loadVoices();
+if(window.speechSynthesis){ try{ speechSynthesis.addEventListener('voiceschanged', loadVoices); }catch(e){ speechSynthesis.onvoiceschanged = loadVoices; } }
+const tab0 = store.get('tab', 'mix'); if(tab0 !== 'mix'){ const b = document.querySelector('#nav button[data-tab="'+tab0+'"]'); if(b) b.click(); }
+idbKeys().then(keys => {
+  if(keys){ const set = new Set(keys); tracks.forEach(t => { if(t.demo == null && set.has(t.id)) t.avail = true; }); renderSongs(); }
+  loadFolderLibrary();
+});
+/* custom clips are decoded on the first tap, once audio is allowed */
+document.addEventListener('click', function once(){
+  document.removeEventListener('click', once);
+  if(clips.length || vpKeys.length || Object.keys(lineClips).length) ensureAudio();
+  setTimeout(async () => { if(!ctx) return; for(const name of clips){ try{ const b = await idbGet('clip|' + name); if(b) clipBuf.set(name, await decode(b)); }catch(e){} } for(const k of vpKeys){ try{ const b = await idbGet('vp|' + k); if(b) vpBuf.set(k, await decode(b)); }catch(e){} } if(vpOn()){ renderLines(); vpNote(); } for(const k of Object.keys(lineClips)){ try{ const b = await idbGet('line|' + k); if(b) lineBuf.set(k, await decode(b)); }catch(e){} } }, 400);
+});
+tick();
+window.__dj = {get s(){ return {started, paused, live, fading: !!fading, next: next && {id: next.track.id, ready: next.ready}, cur: ctx && decks[live].track && decks[live].track.id, pos: ctx && decks[live].pos(), rate: ctx && decks[live].rate, time: ctx && ctx.currentTime, state: ctx && ctx.state, tracks: tracks.map(t => ({id: t.id, bpm: t.bpm, played: t.played}))}; }};
+</script>
+</body>
+</html>
