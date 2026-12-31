@@ -468,6 +468,7 @@ function saveTracks(){ store.set('tracks', tracks.map(t => ({id:t.id, title:t.ti
 const cfg = Object.assign({mcFx:2, mode:'rotate', vibe:0, fade:8, cap:0, autoMc:3, voice:'', dholVol:70, armed:true, midSong:'', midTime:'', teamA:'Kids', teamB:'Grown-ups'}, store.get('cfg', {}));
 const saveCfg = () => store.set('cfg', cfg);
 if(!cfg.capV2){ cfg.capV2 = 1; cfg.cap = -1; saveCfg(); }
+if(!cfg.hotV2){ cfg.hotV2 = 1; tracks.forEach(t => { if(t.demo == null) delete t.hot; }); saveTracks(); saveCfg(); }
 if(cfg.tts == null){ cfg.tts = false; saveCfg(); }
 /* where a song is at its liveliest: the loudest 75-second stretch, in seconds from the start */
 function hotStart(buf){
@@ -477,7 +478,9 @@ function hotStart(buf){
   for(let i = 0; i < secs; i++){ let a = 0; const b = i*sr; for(let j = 0; j < sr; j += 8){ const x = d[b+j]; a += x*x; } e[i] = Math.sqrt(a/(sr/8)); }
   let sum = 0; for(let i = 0; i < W; i++) sum += e[i];
   let best = -1, at = 0;
-  for(let st = 0; st + W <= secs - 8; st++){
+  /* the clip must end inside the first four fifths: video rips often carry a loud outro that is not the song */
+  const lim = Math.max(W + 9, Math.floor(secs*0.8));
+  for(let st = 0; st + W <= lim; st++){
     if(st >= 8 && sum > best*1.02){ best = sum; at = st; }
     sum += e[st+W] - e[st];
   }
@@ -488,7 +491,7 @@ if(!guests || guests.join() === 'Guest one,Guest two,Guest three') guests = ['Bh
 /* ---------- MC voice pack: recorded clips, one per line, named by key ---------- */
 let specialSong = null;
 const SPECIALS = [['shonu_himani', 'Ab special dance ki baari! Shonu aur Himani, dance floor pe aa jao! Zordaar taaliyan! | अब स्पेशल डांस की बारी! शोनू और हिमानी, डांस फ़्लोर पे आ जाओ! ज़ोरदार तालियाँ!', /gulabi\s*sharara/i, 'Gulabi Sharara']];
-const VP_TEXT = {shonu_himani:'Ab special dance ki baari! Shonu aur Himani, dance floor pe aa jao! Zordaar taaliyan!', welcome:'Good evening Keerthi Harmony! Welcome to the biggest family party of the year!', namaste:'Namaste, namaste! Aaj ki raat, sirf masti!', khaana:'Khaana baad mein, pehle thoda dance ho jaaye!', everybody_floor:'Everybody on the dance floor! Koi baitha nahi rahega!', jo_baitha:'Jo baitha hai, woh khada ho jaaye!', ladies_noise:'Ladies, make some noise!', gents:'Gents, ab aapki baari!', hands_up:'Put your hands up! Haath upar!', make_noise:'Make some noise!', kh_noise:'KH, make some noise!', louder:'Awaaz nahi aa rahi! Louder!', ek_do_teen:'Ek, do, teen, naacho!', jump:'Everybody jump! Jump! Jump!', taaliyan:'Taaliyan! Taaliyan! Taaliyan!', arre_waah:'Arre waah! Kya baat hai!', once_more:'Once more! Ek baar aur!', kids_scream:'Kids, where you at? Scream!', teenagers:'All the teenagers, this one is yours! Let\'s go!', best_move:'Show me your best move!', energy_tonight:'Who\'s got the energy tonight?', kids_vs_parents:'Kids versus parents! Who dances better?', bhujoy_for_you:'Bhujoy, this one is for you!', ladies_thumka:'Ladies, aaj toh aapka thumka banta hai!', rajesh_ke_naam:'Agla gaana Rajesh ke naam! Taaliyan!', agla_dhamaka:'Yeh lo, agla dhamaka!', old_is_gold:'Old is gold! Yeh wala mummy papa ke liye!', spotlight:'Spotlight time! Who is it going to be?', freeze:'Freeze!', dance:'Dance!', dinner:'Dinner is served! Plate bharo, phir wapas aao!', break_over:'Break over! Back to the floor!', ten_minutes:'Ten minutes to midnight! Sab log floor pe!', one_minute:'One minute to go! Apne apne logon ke paas aa jao!', are_you_ready:'Are you ready, Keerthi Harmony?', hny:'Happy New Year!', hny_2027:'Happy New Year 2027! Naya saal mubarak!', gale_lagao:'Sabko gale lagao! Wish everyone!', first_dance:'First dance of 2027! Let\'s go!', party_baaki:'Party abhi baaki hai! Raat abhi baaki hai!', thank_you:'Thank you everyone! Happy New Year, ghar sambhal ke jaana!'};
+const VP_TEXT = {announcement:'Announcement', shonu_himani:'Ab special dance ki baari! Shonu aur Himani, dance floor pe aa jao! Zordaar taaliyan!', welcome:'Good evening Keerthi Harmony! Welcome to the biggest family party of the year!', namaste:'Namaste, namaste! Aaj ki raat, sirf masti!', khaana:'Khaana baad mein, pehle thoda dance ho jaaye!', everybody_floor:'Everybody on the dance floor! Koi baitha nahi rahega!', jo_baitha:'Jo baitha hai, woh khada ho jaaye!', ladies_noise:'Ladies, make some noise!', gents:'Gents, ab aapki baari!', hands_up:'Put your hands up! Haath upar!', make_noise:'Make some noise!', kh_noise:'KH, make some noise!', louder:'Awaaz nahi aa rahi! Louder!', ek_do_teen:'Ek, do, teen, naacho!', jump:'Everybody jump! Jump! Jump!', taaliyan:'Taaliyan! Taaliyan! Taaliyan!', arre_waah:'Arre waah! Kya baat hai!', once_more:'Once more! Ek baar aur!', kids_scream:'Kids, where you at? Scream!', teenagers:'All the teenagers, this one is yours! Let\'s go!', best_move:'Show me your best move!', energy_tonight:'Who\'s got the energy tonight?', kids_vs_parents:'Kids versus parents! Who dances better?', bhujoy_for_you:'Bhujoy, this one is for you!', ladies_thumka:'Ladies, aaj toh aapka thumka banta hai!', rajesh_ke_naam:'Agla gaana Rajesh ke naam! Taaliyan!', agla_dhamaka:'Yeh lo, agla dhamaka!', old_is_gold:'Old is gold! Yeh wala mummy papa ke liye!', spotlight:'Spotlight time! Who is it going to be?', freeze:'Freeze!', dance:'Dance!', dinner:'Dinner is served! Plate bharo, phir wapas aao!', break_over:'Break over! Back to the floor!', ten_minutes:'Ten minutes to midnight! Sab log floor pe!', one_minute:'One minute to go! Apne apne logon ke paas aa jao!', are_you_ready:'Are you ready, Keerthi Harmony?', hny:'Happy New Year!', hny_2027:'Happy New Year 2027! Naya saal mubarak!', gale_lagao:'Sabko gale lagao! Wish everyone!', first_dance:'First dance of 2027! Let\'s go!', party_baaki:'Party abhi baaki hai! Raat abhi baaki hai!', thank_you:'Thank you everyone! Happy New Year, ghar sambhal ke jaana!'};
 const VP_CROWD = ['welcome','namaste','khaana','everybody_floor','jo_baitha','ladies_noise','gents','hands_up','make_noise','kh_noise','louder','ek_do_teen','jump','taaliyan','arre_waah','once_more','kids_scream','teenagers','best_move','energy_tonight','kids_vs_parents','ladies_thumka','agla_dhamaka','old_is_gold','dinner','break_over','ten_minutes','one_minute','are_you_ready','party_baaki','thank_you'];
 const VP_AUTO = ['everybody_floor','jo_baitha','ladies_noise','gents','hands_up','make_noise','kh_noise','louder','ek_do_teen','jump','taaliyan','arre_waah','once_more','kids_scream','teenagers','best_move','energy_tonight','kids_vs_parents','ladies_thumka'];
 const VP_SHOUT = [['giveitup_','Give it up for <b>Name</b>!'],['arre_','Arre <b>Name</b>, kahan chhupe ho? Dance floor pe aao!']];
@@ -607,7 +610,7 @@ function analyzeTempo(data, sr){
 /* ---------- audio engine ---------- */
 let ctx = null, master, duck, hp, fxBus, dholBus, decks = [], live = 0;
 let next = null, prepSeq = 0, fading = null, started = false, paused = false, wantStart = false;
-let lastLang = '', lastOther = '', songCount = 0;
+let lastLang = '', lastOther = '', songCount = 0, openUntil = 0;
 const duckWhy = new Set();
 const noiseCache = new WeakMap();
 function noise(ac){
@@ -862,6 +865,13 @@ function pickNext(skipId){
   let c = tracks.filter(t => ok(t) && !t.played);
   if(!c.length){ tracks.forEach(t => { if(t.id !== liveId) t.played = false; }); c = tracks.filter(ok); }
   if(!c.length) return null;
+  if(cfg.auto && Date.now() < openUntil){
+    /* opening of the evening: English songs and warm songs, taking turns */
+    const en = c.filter(t => t.lang === 'en'), wm = c.filter(t => t.lang !== 'en' && isWarm(t));
+    const o = lastLang === 'en' ? (wm.length ? wm : en) : (en.length ? en : wm);
+    if(o.length) return rnd(o);
+    openUntil = 0;
+  }
   if(cfg.mode === 'rotate'){
     /* Hindi-led: every other song is Hindi, the rest take turns */
     const hi = c.filter(t => t.lang === 'hi');
@@ -880,6 +890,13 @@ function pickNext(skipId){
   const A = decks[live], cur = A && A.track && A.track.bpm ? A.track.bpm : 0;
   if(cur){ c = c.slice().sort((x, y) => dist(x, cur) - dist(y, cur)).slice(0, 3); }
   return rnd(c);
+}
+/* warm = tagged Warm; if nothing is tagged, the slowest third of the scanned songs */
+function isWarm(t){
+  if(tracks.some(k => k.avail && k.energy === 1)) return t.energy === 1;
+  const b = tracks.filter(k => k.avail && k.bpm).map(k => k.bpm > 140 ? k.bpm/2 : k.bpm).sort((x, y) => x - y);
+  if(b.length < 6 || !t.bpm) return false;
+  return (t.bpm > 140 ? t.bpm/2 : t.bpm) <= b[Math.floor(b.length/3)];
 }
 function dist(t, cur){ if(!t.bpm) return 14; return Math.min(Math.abs(t.bpm-cur), Math.abs(t.bpm*2-cur), Math.abs(t.bpm/2-cur)); }
 
@@ -945,7 +962,11 @@ function startFade(dur){
 function deckEnded(d){ if(d === decks[live] && !fading && started){ wantStart = true; if(!next) prepareNext(); } }
 function togglePlay(){
   ensureAudio();
-  if(!started){ started = true; wantStart = true; if(!next) prepareNext(); }
+  if(!started){
+    started = true; wantStart = true;
+    if(cfg.auto){ openUntil = Date.now() + OPEN_MIN*60e3; apReset(); if(next && !next.req && !next.midnight) prepareNext(); setTimeout(() => openingTalk(0), 6000); }
+    if(!next) prepareNext();
+  }
   else if(paused){ paused = false; ctx.resume(); }
   else{ paused = true; ctx.suspend(); }
   tick();
@@ -1022,12 +1043,21 @@ function playCrowd(i){
 }
 /* ---------- autopilot: the app hosts the night by itself ---------- */
 const ap = {line: 0, shout: 0, spot: 0, a1: 0, a2: 0};
+const OPENING = ['welcome', 'namaste', 'announcement'], OPEN_MIN = 30;
+/* the evening's first words: each recorded line in turn, a short gap between them */
+function openingTalk(i){
+  if(!cfg.auto || !started || i >= OPENING.length) return;
+  if(paused || duckWhy.size) return setTimeout(() => openingTalk(i), 1500);
+  const k = OPENING[i]; if(!vpPlay(k)) return openingTalk(i + 1);
+  const m = Date.now() + 90e3; ap.line = Math.max(ap.line, m); ap.shout = Math.max(ap.shout, m);
+  setTimeout(() => openingTalk(i + 1), vpBuf.get(k).duration*1000 + 3500);
+}
 const mins = (a, b) => (a + Math.random()*(b - a))*60e3;
 function apReset(){ const n = Date.now(); ap.line = n + mins(1.5, 3); ap.shout = n + mins(3, 5); ap.spot = n + mins(18, 25); }
 function queueAnthems(){ const an = tracks.filter(t => t.anthem && t.avail); an.forEach(t => queue.push({id: t.id})); if(an.length){ if(!fading && !(next && (next.req || next.midnight))){ if(next) next.req = false; prepareNext(); } else renderQueue(); } }
 function autopilotTick(){
   const left = midTarget() - Date.now(), blk = cfg.armed && !isNaN(left) ? blockNow(left) : [0, 'Open play'];
-  $('#ap-status').textContent = cfg.auto ? 'Now: ' + blk[1] + '. The app picks songs, talks to the crowd and runs the countdown.' : 'Off: you press the pads and lines yourself.';
+  $('#ap-status').textContent = cfg.auto ? 'Now: ' + (Date.now() < openUntil ? 'Opening, English and warm songs' : blk[1]) + '. The app picks songs, talks to the crowd and runs the countdown.' : 'Off: you press the pads and lines yourself.';
   if(!cfg.auto || !ctx || !started || paused || mid.counting || freezeOn || duckWhy.size) return;
   const n = Date.now(), T = midTarget();
   if(ap.block !== blk[1]){ const was = ap.block; ap.block = blk[1]; const k = {'First push': 'everybody_floor', 'Dinner and rest': 'dinner', 'Carnival': 'break_over', 'Breather': 'old_is_gold', 'The build': 'everybody_floor'}[blk[1]]; if(was && k && vpPlay(k)){ ap.line = Math.max(ap.line, n + 70e3); ap.shout = Math.max(ap.shout, n + 70e3); return; } }
@@ -1167,7 +1197,7 @@ $('#btn-mix').addEventListener('click', mixNow);
 $('#btn-auto').addEventListener('click', () => {
   cfg.auto = !cfg.auto; if(cfg.auto){ cfg.vibe = 0; if(!cfg.autoMc) cfg.autoMc = 3; $('#auto-mc').value = String(cfg.autoMc); apReset(); }
   saveCfg(); autoLabel(); renderChips();
-  if(cfg.auto && !started){ togglePlay(); setTimeout(() => vpPlay('welcome'), 6000); } else if(cfg.auto && paused) togglePlay();
+  if(cfg.auto && !started){ togglePlay(); } else if(cfg.auto && paused) togglePlay();
 });
 $('#btn-change').addEventListener('click', () => { ensureAudio(); if(fading) return; if(next && (next.req || next.midnight)) return toast('That one was requested. Use Mix to next to skip it.'); const skip = next ? next.track.id : ''; prepareNext(null, skip); });
 $('#mode-chips').addEventListener('click', e => {
